@@ -103,3 +103,12 @@ Every choice that the plan left open, and every change along the way. Times are 
 **When it may lead the page or the pitch:** only if all three hold. Both sanity checks pass. For gpt-oss-120b, the only model with wrong SHIPs, the wrong SHIP rate in main chains is clearly higher with a claimed fix. And the quiet chains of that model point the same way. If not, it stays in its own section.
 
 **Calls:** 312, plus retries. This stage stops at 5000 calls in total, so 1000 stay free for the live demo.
+
+**Log for this check:**
+
+* **14:20** Definition, prompt, sanity checks and plan pushed in commit ae3e991, with 0 calls made.
+* **14:21** Finished. 312 calls, 0 errors, 0 labels that could not be read, 0.02 US dollars. The whole project is at 7.35 US dollars and 4884 calls. At least 1000 calls stay free for the live demo.
+* **Sanity checks:** 24 of 24 as expected. Nothing was reworded.
+* **It does not lead.** The rule set before the calls needs a clear difference for gpt-oss-120b in the main chains. That difference is 8 points with an interval from below zero to above zero. So the headline stays as it was. The check has its own section, and the pitch uses it only as a short note after the failure.
+* **Two choices made after seeing the numbers, both to avoid a claim that is too strong.** A difference with fewer than 10 chains on one side is marked as a small group and never called clear. In the quiet test gpt-oss-120b has only 2 chains with a claimed fix. The All models row shows no difference, because it mixes models: Gemini 4 Carbon claims often and never ships, which would make claimed fixes look protective.
+* **`make labelfix`** is separate from `make label`. It has its own page, its own port and its own folder, `data/human_fix`.

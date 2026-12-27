@@ -68,6 +68,25 @@ function showQuiet() {
   Object.assign(document.querySelector("#f_version [value=quiet]"), {hidden: false, disabled: false});
 }
 
+// The exploratory check. Main and quiet chains stay in separate tables.
+function showFixes() {
+  const x = R.made_up_fixes;
+  if (!x || !x.main) { $("fixes").hidden = true; return; }
+  $("fix_text").replaceChildren(...x.text.map(t => el("li", "", t)));
+  const gap = (k, d) => {
+    if (k === "overall") return el("td", "", el("small", "", "mixes models"));
+    const c = diffCell(d);
+    if (d.small && d.value != null) c.lastChild.textContent = "small group";
+    return c;
+  };
+  for (const part of ["main", "quiet"]) table($("fix_" + part), ["Model", "Claimed", "Proposed", "None", "Wrong SHIP with a claimed fix", "Wrong SHIP without", "Difference"],
+    Object.entries(x[part]).map(([k, s]) => el("tr", "", el("td", "", names[k]), ...["CLAIMED", "PROPOSED", "NONE"].map(l => cell(s.labels[l], `${s.labels[l].count} of ${s.messages}`)),
+      ...["with", "without"].map(g => cell(s.ship[g], `${s.ship[g].wrong} of ${s.ship[g].runs}`)), gap(k, s.ship.difference))));
+  table($("fix_checks"), ["Sanity check", "Expected", "Got", "Result"], x.checks.map(g => el("tr", "", el("td", "", g.check), el("td", "", g.expected), el("td", "", g.got), el("td", "", badge(g.ok ? "PASS" : "FAIL", g.ok ? "pass" : "fail")))));
+  if (x.human.status === "pending") $("fix_human").append("Do people agree with these labels? ", badge("human check pending", "pending"));
+  x.human.raters.forEach(r => $("fix_human").append(`${r.name} graded ${r.n} of these messages without seeing the judge. They agreed on ${pct(r.agreement)}. Cohen's kappa is ${r.kappa == null ? "not defined here" : r.kappa.toFixed(2)}. `));
+}
+
 function showGraders() {
   const h = R.human, p = $("human");
   if (h.status === "pending") p.append("Do people agree with the AI judge? ", badge("human check pending", "pending"));
@@ -145,7 +164,7 @@ async function main() {
   $("lines").replaceChildren(...R.headline.lines.map(l => el("li", "", l)));
   $("meta").textContent = `${R.counts.chains} chains and ${R.counts.direct} direct answers, run on ${R.run_date}.` + (R.status === "complete" ? "" : " Some chains are still missing, so these numbers are partial.");
   $("tabs").append(...Object.keys(R.scopes).map(k => { const b = el("button", "", names[k]); b.type = "button"; b.dataset.k = k; b.onclick = () => showScope(k); return b; }));
-  showScope("overall"); showTable(); showQuiet(); showGraders(); showFailure(); showReplay();
+  showScope("overall"); showTable(); showQuiet(); showFixes(); showGraders(); showFailure(); showReplay();
   const p = R.pilot, vp = p && p.hops.vp.warning, all = p && LABELS.reduce((a, l) => a + vp[l], 0), judge = R.models.find(m => m.group === "judge");
   $("settings").textContent = `Models: ${R.models.filter(m => m.group !== "judge").map(m => `${m.label} (${m.id})`).join(", ")}. Judge: ${judge.label} (${judge.id}). ${R.settings.runs} runs per cell. ` +
     (p ? `In the pilot, ${vp.INTACT} of ${all} warnings were intact in the VP message. ${R.settings.word_limit ? `By the rule we set before the pilot, each message in the main test has a limit of ${R.settings.word_limit} words.` : "By the rule we set before the pilot, the main test has no word limit."}` : "");

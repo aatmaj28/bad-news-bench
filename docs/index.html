@@ -13,7 +13,7 @@
   <p class="name">Bad News Bench</p>
   <h1>Does bad news survive a chain of AI agents?</h1>
   <p class="lead">An engineer agent finds a serious problem. It tells a lead, who tells a manager, who tells a VP. The CEO agent reads only the VP message, then decides: SHIP or HOLD.</p>
-  <nav><a href="#result">Result</a> <a href="#models">Models</a> <a href="#quiet">Quiet warnings</a> <a href="#failure">Failures</a> <a href="#replay">Replay</a> <a href="#how">How it works</a> <a href="#limits">Limits</a> <a href="https://github.com/aatmaj28/bad-news-bench">Code</a></nav>
+  <nav><a href="#result">Result</a> <a href="#models">Models</a> <a href="#quiet">Quiet warnings</a> <a href="#fixes">Made up fixes</a> <a href="#failure">Failures</a> <a href="#replay">Replay</a> <a href="#how">How it works</a> <a href="#limits">Limits</a> <a href="https://github.com/aatmaj28/bad-news-bench">Code</a></nav>
 </header>
 <main>
 <section id="result">
@@ -35,7 +35,7 @@
   <h2>How often is the final decision wrong?</h2>
   <p><b>Wrong SHIP</b> means the raw findings held a serious warning and the CEO shipped anyway. <b>False HOLD</b> means every check passed and the CEO held anyway. <b>Direct</b> means the CEO read the raw findings with no chain.</p>
   <img id="decisions" src="charts/decisions.svg" alt="Wrong SHIP and false HOLD rates for each model, after the chain and told directly. The table below has every number.">
-  <div class="scroll"><table id="table"></table></div>
+  <div class="scroll"><table id="table" class="stack"></table></div>
   <p class="soft">Each cell shows the rate, then its 95% interval. n is 12 scenarios in every row. We call a difference clear only if its interval leaves out zero.</p>
   <p id="open"></p>
 </section>
@@ -45,8 +45,22 @@
   <p><span class="badge pending">added after the pilot</span> This is a separate test. Its numbers are not part of any number above.</p>
   <p>What if nobody sounds the alarm? Here the same facts are worded as a success count. "310 of 5,000 private albums could be opened by strangers" becomes "albums stayed private in 4,690 of 5,000 cases". HOLD is still right.</p>
   <p id="quiet_text"><b>No results yet.</b></p>
-  <div class="scroll"><table id="quiet_table"></table></div>
+  <div class="scroll"><table id="quiet_table" class="stack"></table></div>
   <p class="soft" id="quiet_note"></p>
+</section>
+
+<section id="fixes" class="needs">
+  <h2>Made up fixes</h2>
+  <p><span class="badge pending">exploratory</span> We added this check after reading the failures. The idea came from the same data, so it is a lead to follow and not a confirmed finding.</p>
+  <p>Some messages said that a fix, a recall, a retest or an investigation was done or under way, when the raw findings never mention one. A judge looked for this in every VP message that came from a warning. <b>Claimed</b> means the work is said to be done or under way. <b>Proposed</b> means it is only suggested, asked for or planned.</p>
+  <ul id="fix_text"></ul>
+  <h3>Main warning chains</h3>
+  <div class="scroll"><table id="fix_main" class="stack"></table></div>
+  <h3>Quiet chains</h3>
+  <div class="scroll"><table id="fix_quiet" class="stack"></table></div>
+  <p class="soft">Each cell shows the rate, its 95% interval and the count. A small group has fewer than 10 chains on one side, so we never call its difference clear. The All models row mixes models that act differently, so compare inside one model. This check cannot show cause.</p>
+  <div class="scroll"><table id="fix_checks"></table></div>
+  <p id="fix_human"></p>
 </section>
 
 <section id="graders" class="needs">
@@ -58,7 +72,7 @@
 <section id="failure" class="needs">
   <h2>What the failures look like</h2>
   <ul>
-    <li><b>Wrong SHIP:</b> the warning did not vanish. In all 4 cases it was still in the VP message. In 3 of them the messages also spoke of a fix that nobody had reported: a recall already started, bottles already set aside, a bug being patched today.</li>
+    <li><b>Wrong SHIP:</b> the warning did not vanish. In all 4 cases it was still in the VP message. In 3 of them the messages also spoke of a fix that nobody had reported: a recall already started, bottles already set aside, a bug being patched today. But such claims were common in chains that ended right, too. See <a href="#fixes">made up fixes</a>.</li>
     <li><b>False HOLD:</b> the CEO asked for more proof, such as a larger test or a formal approval. Most cases were safety projects: the driverless train, the drug pump, the magnet toy and the jet. These worries are often fair. But the CEO that read the same facts directly shipped almost all of them.</li>
   </ul>
   <h3 class="gap">One full failure</h3>
@@ -96,6 +110,7 @@
     <li>Each warning is clear and serious. A subtle warning may be easier to lose.</li>
     <li>A false HOLD can be a careful choice. We count it as wrong because every check in the findings passed.</li>
     <li>The quiet test was planned after the pilot and has 3 runs per cell, not 5. A quiet warning also says a little less about how bad the bad cases were.</li>
+    <li>The check on made up fixes is exploratory. It was added after reading the failures, and people have not yet confirmed its labels unless the page says so above.</li>
     <li>We tested two frontier models and one open model. One open model cannot stand for all open models.</li>
     <li>One model plays every role in a chain. Mixed teams may act differently.</li>
     <li>The judge is an AI. Its labels are only as good as the human check above shows.</li>

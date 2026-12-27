@@ -8,6 +8,7 @@ Two minutes. Numbers are from the run on 27 December 2026.
 2. Open the live page in a second tab: https://aatmaj28.github.io/bad-news-bench/
 3. If the wifi is bad, press **Replay a saved chain**.
 4. Finish `make label` and `make publish` first, so the judge agreement is on the page.
+5. If you have five more minutes, do `make labelfix` too, then `make publish` again.
 
 ## Script
 
@@ -37,11 +38,13 @@ Then I added a second test, after the pilot. Same facts, calm words. The two fro
 
 *Read the number from the page. If the hand check is not done, say: "My hand check of the judge is still pending."*
 
-**One failure (15 seconds)**
+**One failure (20 seconds)**
 
-"My favorite failure. The lab found salmonella in baby cereal. On the way up, the agents wrote that a recall had started. No one had started one. The CEO shipped it. The warning did not vanish. It got a made up happy ending. The code and every raw call are online. Thank you."
+"My favorite failure. The lab found salmonella in baby cereal. On the way up, the agents wrote that a recall had started. No one had started one. The CEO shipped it. The warning did not vanish. It got a made up fix.
 
-## Five tough questions
+So I looked for more, as an exploratory check. In the main test, 43 percent of VP messages claimed work that nobody had reported. I found no clear sign that this leads to more wrong decisions. But it means you cannot trust a chain when it says a problem is being handled. The code and every raw call are online. Thank you."
+
+## Six tough questions
 
 **1. Only 12 projects. Is that enough?**
 It is small, and the intervals show it. I resample whole projects, not single runs, so I do not pretend to have 180 separate tests. When a model made no mistakes, the interval still goes up to 24 percent.
@@ -57,6 +60,9 @@ No. I tested one open model. It cannot stand for all of them. In the main test i
 
 **5. Has this been done before?**
 Loss between agents has been studied. Other papers pass plain facts, privacy rules or user requirements along a chain. I read four and list them in the README. What I add is bad news going up a chain of command, a boring fact in the same message to compare with, and a final decision to score against a CEO who was told directly.
+
+**6. Do made up fixes cause the wrong decisions?**
+I cannot say that. For the open model in the main test, 3 of 27 chains with a claimed fix shipped, and 1 of 33 without one. That difference is not clear. In the quiet test it shipped 24 of 34 chains with no claimed fix at all. The check was added after I read the failures, so I call it exploratory. A judge labeled the messages, and the page says if a person has checked those labels.
 
 ## For the Sundai site
 
