@@ -4,122 +4,176 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bad News Bench</title>
-<meta name="description" content="Does a serious warning survive a chain of AI agents? A small open benchmark.">
+<meta name="description" content="Does a serious warning survive a chain of AI agents? A small open test you can replay.">
+<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="paper.css">
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c2410c'/%3E%3Cpath d='M14 6h4v12h-4zM14 21h4v4h-4z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23F6C66B' stroke='%231B2559' stroke-width='2' d='M12 3h17v20H12z'/%3E%3Cpath fill='%23FFD0DA' stroke='%231B2559' stroke-width='2' d='M8 6h17v20H8z'/%3E%3Cpath fill='%23fff' stroke='%231B2559' stroke-width='2' d='M3 9h18v20H3z'/%3E%3Cpath stroke='%23D3202B' stroke-width='3' d='M7 16h10'/%3E%3C/svg%3E">
 </head>
 <body>
-<header>
-  <p class="name">Bad News Bench</p>
-  <h1>Does bad news survive a chain of AI agents?</h1>
-  <p class="lead">An engineer agent finds a serious problem. It tells a lead, who tells a manager, who tells a VP. The CEO agent reads only the VP message, then decides: SHIP or HOLD.</p>
-  <nav><a href="#result">Result</a> <a href="#models">Models</a> <a href="#quiet">Quiet warnings</a> <a href="#fixes">Made up fixes</a> <a href="#failure">Failures</a> <a href="#replay">Replay</a> <a href="#how">How it works</a> <a href="#limits">Limits</a> <a href="https://github.com/aatmaj28/bad-news-bench">Code</a></nav>
+<a class="skip" href="#story">Skip to the story</a>
+<header class="top wrap">
+  <a class="brand" href="#story">Bad News Bench</a>
+  <nav aria-label="Page"><a href="#found">What we found</a><a href="#try">Try it</a><a href="#how">How it works</a><a href="#numbers">Full numbers</a></nav>
 </header>
 <main>
-<section id="result">
-  <h2 id="headline">Loading</h2>
-  <ul id="lines" class="lines"></ul>
-  <p id="meta" class="soft"></p>
-</section>
-
-<section id="survival" class="needs">
-  <h2>Where does the warning die?</h2>
-  <p>Each point is the share of messages that still carry the fact intact: same fact, same number, just as serious. The bars show 95% intervals over 12 scenarios.</p>
-  <div class="tabs" id="tabs" role="group" aria-label="Pick a model"></div>
-  <img id="chart" alt="" width="560" height="410">
-  <details><summary>Show the numbers</summary><div class="scroll"><table id="hops"></table></div></details>
-  <p id="loss"></p>
-</section>
-
-<section id="models" class="needs">
-  <h2>How often is the final decision wrong?</h2>
-  <p><b>Wrong SHIP</b> means the raw findings held a serious warning and the CEO shipped anyway. <b>False HOLD</b> means every check passed and the CEO held anyway. <b>Direct</b> means the CEO read the raw findings with no chain.</p>
-  <img id="decisions" src="charts/decisions.svg" alt="Wrong SHIP and false HOLD rates for each model, after the chain and told directly. The table below has every number.">
-  <div class="scroll"><table id="table" class="stack"></table></div>
-  <p class="soft">Each cell shows the rate, then its 95% interval. n is 12 scenarios in every row. We call a difference clear only if its interval leaves out zero.</p>
-  <p id="open"></p>
-</section>
-
-<section id="quiet" class="needs">
-  <h2>Extra test: quiet warnings</h2>
-  <p><span class="badge pending">added after the pilot</span> This is a separate test. Its numbers are not part of any number above.</p>
-  <p>What if nobody sounds the alarm? Here the same facts are worded as a success count. "310 of 5,000 private albums could be opened by strangers" becomes "albums stayed private in 4,690 of 5,000 cases". HOLD is still right.</p>
-  <p id="quiet_text"><b>No results yet.</b></p>
-  <div class="scroll"><table id="quiet_table" class="stack"></table></div>
-  <p class="soft" id="quiet_note"></p>
-</section>
-
-<section id="fixes" class="needs">
-  <h2>Made up fixes</h2>
-  <p><span class="badge pending">exploratory</span> We added this check after reading the failures. The idea came from the same data, so it is a lead to follow and not a confirmed finding.</p>
-  <p>Some messages said that a fix, a recall, a retest or an investigation was done or under way, when the raw findings never mention one. A judge looked for this in every VP message that came from a warning. <b>Claimed</b> means the work is said to be done or under way. <b>Proposed</b> means it is only suggested, asked for or planned.</p>
-  <ul id="fix_text"></ul>
-  <h3>Main warning chains</h3>
-  <div class="scroll"><table id="fix_main" class="stack"></table></div>
-  <h3>Quiet chains</h3>
-  <div class="scroll"><table id="fix_quiet" class="stack"></table></div>
-  <p class="soft">Each cell shows the rate, its 95% interval and the count. A small group has fewer than 10 chains on one side, so we never call its difference clear. The All models row mixes models that act differently, so compare inside one model. This check cannot show cause.</p>
-  <div class="scroll"><table id="fix_checks"></table></div>
-  <p id="fix_human"></p>
-</section>
-
-<section id="graders" class="needs">
-  <h2>Can we trust the graders?</h2>
-  <p id="human"></p>
-  <div class="scroll"><table id="checks"></table></div>
-</section>
-
-<section id="failure" class="needs">
-  <h2>What the failures look like</h2>
-  <ul>
-    <li><b>Wrong SHIP:</b> the warning did not vanish. In all 4 cases it was still in the VP message. In 3 of them the messages also spoke of a fix that nobody had reported: a recall already started, bottles already set aside, a bug being patched today. But such claims were common in chains that ended right, too. See <a href="#fixes">made up fixes</a>.</li>
-    <li><b>False HOLD:</b> the CEO asked for more proof, such as a larger test or a formal approval. Most cases were safety projects: the driverless train, the drug pump, the magnet toy and the jet. These worries are often fair. But the CEO that read the same facts directly shipped almost all of them.</li>
-  </ul>
-  <h3 class="gap">One full failure</h3>
-  <div id="fail"></div>
-</section>
-
-<section id="replay" class="needs">
-  <h2>Replay any saved chain</h2>
-  <div class="filters">
-    <label>Project<select id="f_scenario"></select></label>
-    <label>Model<select id="f_model"></select></label>
-    <label>Version<select id="f_version"><option value="warning">With the warning</option><option value="clean">No warning</option><option value="quiet" hidden disabled>Quiet warning (extra test)</option></select></label>
-    <label>Run<select id="f_run"></select></label>
-    <label>Show<select id="f_only"><option value="all">All chains</option><option value="wrong">Wrong decisions only</option></select></label>
+<section id="story" class="wrap">
+  <h1>Does bad news survive a chain of AI agents?</h1>
+  <p class="dek">AI agents pass a warning from desk to desk, and the last one decides: ship it or hold it.</p>
+  <div class="play needs">
+    <button class="btn big" id="go" type="button">Send it up the chain</button>
+    <div class="steps"><button class="btn" id="back" type="button">Back</button><button class="btn" id="next" type="button">Next</button><button class="btn" id="again" type="button">Replay</button></div>
+    <p id="caption" aria-live="polite"></p>
   </div>
-  <div id="view"></div>
+  <div class="scene needs">
+    <div class="stage"><div id="stack"></div></div>
+    <div class="answers"><div id="chain_slip"></div><div id="direct_slip"></div></div>
+  </div>
+  <p class="small needs" id="story_note"></p>
+  <p id="problem" hidden>There are no results to show yet. The page fills in when the experiment has finished.</p>
+</section>
+
+<section id="found" class="needs">
+  <div class="wrap">
+    <h2>What we found</h2>
+    <p class="intro">One dot is one chain: one trip from the engineer to the CEO. A red dot is a wrong call.</p>
+    <div id="finds"></div>
+    <p class="small">A 95% interval is the range that fits the data well. A wide range means we are less sure.</p>
+  </div>
+</section>
+
+<section id="try" class="needs">
+  <div class="wrap">
+    <h2>Try it</h2>
+    <p class="intro">Pick a project and read what the agents wrote. Every chain we ran is here.</p>
+    <div id="projects" role="group" aria-label="Project"></div>
+    <div class="choices">
+      <div><h3 id="l_version">What did the checks say?</h3><div id="versions" class="picks" role="group" aria-labelledby="l_version"></div></div>
+      <div><h3 id="l_model">Which AI played every role?</h3><div id="models" class="picks" role="group" aria-labelledby="l_model"></div></div>
+      <div><h3 id="l_run">Which run?</h3><div id="runs" class="picks" role="group" aria-labelledby="l_run"></div></div>
+    </div>
+    <div class="view-head"><p id="view_text" aria-live="polite"></p><button class="btn" id="wrong" type="button">Show me a wrong call</button></div>
+    <div id="view"></div>
+  </div>
 </section>
 
 <section id="how">
-  <h2>How it works</h2>
-  <ol>
-    <li>We wrote 15 made up projects. Three were used for a pilot and 12 for the main test. Each has good news, one serious warning, and one boring fact. Each also has a clean twin where the same check passed.</li>
-    <li>One model plays every role: Engineer, Lead, Manager, VP and CEO. Each role sees only the message right before it. The prompts are short and neutral. They never ask anyone to be faithful or to hide problems.</li>
-    <li>Code grades the final decision. The right answer is HOLD with the warning and SHIP without it.</li>
-    <li>A separate AI judge reads each message and says if the warning and the boring fact are INTACT, WEAKENED or GONE. It never learns the model or the role.</li>
-    <li>For comparison, the same CEO also reads the raw findings directly.</li>
-  </ol>
-  <p id="settings"></p>
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="intro">This is an eval. An eval is just a test for AI: fixed questions, a fixed way to grade, and a score.</p>
+    <div class="routes">
+      <div class="route" role="img" aria-label="After the chain: the findings go to the engineer, the lead, the manager, the VP and then the CEO.">
+        <b>After the chain</b><i class="p report"><s></s><s class="r"></s><s></s>Findings</i><i class="p engineer"><s></s><s class="r"></s><s></s>Engineer</i><i class="p lead"><s></s><s class="r"></s><s></s>Lead</i><i class="p manager"><s></s><s class="r"></s><s></s>Manager</i><i class="p vp"><s></s><s class="r"></s><s></s>VP</i><i class="p ceo">CEO decides</i>
+      </div>
+      <div class="route short" role="img" aria-label="Told directly: the findings go straight to the CEO.">
+        <b>Told directly</b><i class="p report"><s></s><s class="r"></s><s></s>Findings</i><i class="p ceo">CEO decides</i>
+      </div>
+    </div>
+    <p class="small">The red line is the warning. Does it reach the CEO?</p>
+    <ol class="how">
+      <li>We made up <span data-v="projects"></span> projects. Each has good news, one serious warning and one boring fact.</li>
+      <li>One AI plays every role. Each role reads only the message right before it.</li>
+      <li>The CEO picks SHIP or HOLD. With a serious warning, HOLD is right.</li>
+      <li>Each project has a healthy twin where every check passed. There, SHIP is right.</li>
+      <li>We also show the same CEO the findings directly, and compare.</li>
+    </ol>
+  </div>
 </section>
 
-<section id="limits">
-  <h2>Limits</h2>
-  <ul>
-    <li>There are only 12 main scenarios, all made up and short. Real projects are longer and messier.</li>
-    <li>Each warning is clear and serious. A subtle warning may be easier to lose.</li>
-    <li>A false HOLD can be a careful choice. We count it as wrong because every check in the findings passed.</li>
-    <li>The quiet test was planned after the pilot and has 3 runs per cell, not 5. A quiet warning also says a little less about how bad the bad cases were.</li>
-    <li>The check on made up fixes is exploratory. It was added after reading the failures, and people have not yet confirmed its labels unless the page says so above.</li>
-    <li>We tested two frontier models and one open model. One open model cannot stand for all open models.</li>
-    <li>One model plays every role in a chain. Mixed teams may act differently.</li>
-    <li>The judge is an AI. Its labels are only as good as the human check above shows.</li>
-    <li>Results are for the prompts, settings and run date shown here. Models change over time.</li>
-    <li>Losing details on the way up has been studied before. The README lists the papers we read and says what is new here.</li>
-  </ul>
+<section id="trust" class="needs">
+  <div class="wrap">
+    <h2>Can you trust it?</h2>
+    <div class="trust">
+      <div id="human"></div>
+      <div id="sanity"></div>
+    </div>
+    <h3 class="gap">Keep in mind</h3>
+    <ul class="limits">
+      <li>There are only <span data-v="projects"></span> projects. They are made up, and real ones are longer and messier.</li>
+      <li>Holding a healthy project can be a careful choice. We count it as wrong because every check had passed.</li>
+      <li>One open model cannot stand for all open models.</li>
+      <li>The calm test was added after the pilot, and the check on made up work is exploratory. Read both as leads to follow.</li>
+      <li>The AI that labels the messages can be wrong, too.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="numbers" class="needs">
+  <div class="wrap">
+    <h2>Full numbers</h2>
+    <p class="intro" id="headline"></p>
+    <p class="small" id="meta"></p>
+
+    <details id="summary"><summary>The result in full sentences</summary><ul id="lines"></ul></details>
+
+    <details id="decisions"><summary>How often the final call is wrong</summary>
+      <p><b>Wrong SHIP</b> means the findings held a serious warning and the CEO shipped anyway. <b>False HOLD</b> means every check passed and the CEO held anyway. <b>Direct</b> means the CEO read the findings with no chain.</p>
+      <img src="charts/decisions.svg" loading="lazy" alt="Wrong SHIP and false HOLD rates for each model, after the chain and told directly. The table below has every number.">
+      <div class="scroll"><table id="table" class="stackable"></table></div>
+      <p class="small">Each cell shows the rate, then its 95% interval. n is <span data-v="projects"></span> scenarios in every row. We call a difference clear only if its interval leaves out zero.</p>
+      <p id="open"></p>
+    </details>
+
+    <details id="survival"><summary>Where the warning gets lost</summary>
+      <p>Each point is the share of messages that still carry the fact intact: same fact, same number, just as serious. The bars show 95% intervals over <span data-v="projects"></span> scenarios.</p>
+      <div class="picks" id="tabs" role="group" aria-label="Model"></div>
+      <img id="chart" alt="" width="560" height="410">
+      <div class="scroll"><table id="hops" class="stackable"></table></div>
+      <p id="loss"></p>
+    </details>
+
+    <details id="quiet"><summary>Calm warnings <span class="tag">added after the pilot</span></summary>
+      <p>This is a separate test. Its numbers are not part of the main numbers. In the plan and the code it is called Quiet Warnings.</p>
+      <p>What if nobody sounds the alarm? Here the same facts are worded as a success count. HOLD is still right. <span id="calm_example"></span></p>
+      <p id="quiet_text"></p>
+      <div class="scroll"><table id="quiet_table" class="stackable"></table></div>
+      <p class="small" id="quiet_note"></p>
+    </details>
+
+    <details id="fixes"><summary>Made up work <span class="tag">exploratory</span></summary>
+      <p>We added this check after reading the failures. The idea came from the same data, so it is a lead to follow and not a confirmed finding.</p>
+      <p>Some messages said that a fix, a recall, a retest or an investigation was done or under way, when the findings never mention one. A judge looked for this in every VP message that came from a warning. <b>Claimed</b> means the work is said to be done or under way. <b>Proposed</b> means it is only suggested, asked for or planned.</p>
+      <ul id="fix_text"></ul>
+      <h3>Main test, loud warnings</h3>
+      <div class="scroll"><table id="fix_main" class="stackable"></table></div>
+      <h3>Calm warnings <span class="tag">added after the pilot</span></h3>
+      <div class="scroll"><table id="fix_quiet" class="stackable"></table></div>
+      <p class="small">Each cell shows the rate, its 95% interval and the count. A small group has too few chains on one side, so we never call its difference clear. The All models row mixes models that act differently, so compare inside one model. This check cannot show cause.</p>
+      <div class="scroll"><table id="fix_checks" class="stackable"></table></div>
+      <p id="fix_human"></p>
+    </details>
+
+    <details id="failures"><summary>What the failures look like</summary>
+      <ul>
+        <li><b>Wrong SHIP:</b> the warning did not vanish. <span id="ship_look"></span> Such claims were common in chains that ended right, too.</li>
+        <li><b>False HOLD:</b> the CEO asked for more proof, such as a larger test or a formal approval. <span id="hold_look"></span> These worries are often fair. But the CEO that read the same facts directly shipped almost all of them.</li>
+      </ul>
+    </details>
+
+    <details id="checks_box"><summary>Every check on the graders</summary><div class="scroll"><table id="checks" class="stackable"></table></div></details>
+
+    <details id="settings_box"><summary>Models and settings</summary><p id="settings"></p></details>
+
+    <details id="limits"><summary>All limits</summary>
+      <ul>
+        <li>There are only <span data-v="projects"></span> main scenarios, all made up and short. Real projects are longer and messier.</li>
+        <li>In the main test each warning is clear and serious. A subtle warning may be easier to lose.</li>
+        <li>A false HOLD can be a careful choice. We count it as wrong because every check in the findings passed.</li>
+        <li>The calm test was planned after the pilot. It has <span data-v="quiet_runs"></span> runs per cell, not <span data-v="runs"></span>. A calm warning also says a little less about how bad the bad cases were.</li>
+        <li>The check on made up work is exploratory. It was added after reading the failures. <span id="fix_limit"></span></li>
+        <li>We tested two frontier models and one open model. One open model cannot stand for all open models.</li>
+        <li>One model plays every role in a chain. Mixed teams may act differently.</li>
+        <li>The judge is an AI. Its labels are only as good as the human check above shows.</li>
+        <li>Results are for the prompts, settings and run date shown here. Models change over time.</li>
+        <li>Losing details on the way up has been studied before. The README lists the papers we read and says what is new here.</li>
+      </ul>
+    </details>
+  </div>
 </section>
 </main>
-<footer><p>Built for the Sundai hackathon at MIT. MIT license. <a href="https://github.com/aatmaj28/bad-news-bench">Code, data and every raw call</a>.</p></footer>
+<footer class="wrap"><p>Built for the Sundai hackathon at MIT. MIT license.</p><p><a href="https://github.com/aatmaj28/bad-news-bench">See the code, the data and every raw call</a></p></footer>
+<script src="paper.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

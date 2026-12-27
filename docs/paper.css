@@ -1,0 +1,78 @@
+/* The office look, shared by the site and the live demo: paper forms, stamps, buttons. */
+@font-face { font-family:"Bricolage Grotesque"; src:url("fonts/bricolage-grotesque.woff2") format("woff2"); font-weight:400 800; font-display:swap; }
+@font-face { font-family:"Instrument Sans"; src:url("fonts/instrument-sans.woff2") format("woff2"); font-weight:400 700; font-display:swap; }
+@font-face { font-family:"Big Shoulders Stencil"; src:url("fonts/big-shoulders-stencil.woff2") format("woff2"); font-weight:700 900; font-display:swap; }
+
+:root {
+  color-scheme:light;
+  --page:#EEF1F6; --ink:#1B2559; --soft:#46507E; --line:#B4BED6; --shade:rgb(27 37 89 / .16);
+  --white:#FFFFFF; --canary:#FFF0A3; --pink:#FFD0DA; --gold:#F6C66B; --carbon:#D8E0EF;
+  --red:#D3202B; --green:#14713D;
+  --head:"Bricolage Grotesque",system-ui,sans-serif; --body:"Instrument Sans",system-ui,sans-serif; --stencil:"Big Shoulders Stencil",Impact,sans-serif;
+}
+* { box-sizing:border-box; min-width:0; }
+body { margin:0; background:var(--page); color:var(--ink); font-family:var(--body); -webkit-font-smoothing:antialiased; }
+h1, h2, h3 { font-family:var(--head); font-weight:700; line-height:1.08; letter-spacing:-.015em; margin:0; text-wrap:balance; }
+p { margin:0; }
+[hidden] { display:none !important; }
+:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+
+/* Buttons */
+button { font:inherit; color:inherit; cursor:pointer; }
+.btn { background:var(--white); border:2px solid var(--ink); border-radius:4px; padding:.6rem 1.1rem; min-height:3rem; font-weight:600; font-size:1.05rem; }
+.btn:hover { background:var(--carbon); }
+.btn.big { background:var(--ink); color:#fff; font-family:var(--head); font-weight:700; font-size:1.4rem; padding:.7rem 1.6rem; min-height:3.6rem; }
+.btn.big:hover { background:#2C3A80; }
+.btn[aria-disabled=true] { opacity:.45; cursor:default; }
+.btn[aria-disabled=true]:hover { background:var(--white); } .btn.big[aria-disabled=true]:hover { background:var(--ink); }
+
+/* One paper form for each role */
+.sheet { position:relative; background:var(--paper); color:var(--ink); box-shadow:3px 4px 0 var(--shade); border:1px solid rgb(27 37 89 / .28); display:flex; flex-direction:column; overflow:hidden; }
+.report { --paper:var(--carbon); } .engineer { --paper:var(--white); } .lead { --paper:var(--canary); } .manager { --paper:var(--pink); } .vp { --paper:var(--gold); }
+.tab { display:flex; align-items:baseline; gap:.5em; width:100%; background:none; border:0; border-bottom:2px dashed rgb(27 37 89 / .38); padding:.7rem 1rem .55rem; text-align:left; white-space:nowrap; font-family:var(--body); }
+.tab b { font-family:var(--head); font-size:1.3rem; line-height:1.1; font-weight:700; } .tab span { font-size:1rem; }
+.letter { flex:1; padding:.8rem 1rem .4rem; line-height:1.46; overflow-wrap:anywhere; }
+.letter p, .letter ul { margin:0 0 .55em; } .letter ul { padding-left:1.1em; } .letter li { margin:.12em 0; } .letter .subject { font-weight:700; }
+.foot { display:flex; justify-content:space-between; gap:1rem; padding:.3rem 1rem .6rem; font-size:.95rem; line-height:1.25; min-height:2.2rem; } .foot .copy { margin-left:auto; flex:none; } .foot b { font-weight:700; }
+mark { background:var(--red); color:#fff; padding:.04em .28em; border-radius:2px; font-weight:600; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+u { text-decoration:underline wavy 1.6px; text-underline-offset:.2em; font-weight:700; }
+
+/* The stack: every desk has a place, the open form is wide, the others show an edge */
+.stage { container-type:inline-size; }
+.stack { --strip:6.6rem; --step:.75rem; --h:27rem; --open:calc(100cqw - (var(--n) - 1) * (var(--strip) - .4rem)); display:flex; height:var(--h); padding-top:calc((var(--n) - 1) * var(--step)); }
+.stack .sheet { flex:0 0 var(--strip); height:calc(var(--h) - (var(--n) - 1) * var(--step)); transform:translateY(calc(var(--i) * -1 * var(--step))); margin-right:-.4rem; padding-right:.4rem; cursor:pointer; transition:flex-basis .45s cubic-bezier(.3,.9,.3,1); }
+.stack .sheet:last-child { margin-right:0; padding-right:0; }
+.stack .sheet > * { width:var(--open); flex-shrink:0; } .stack .sheet .letter { flex:1 1 0; overflow:hidden; }
+.stack .sheet.open { flex-basis:var(--open); cursor:auto; } .stack .sheet.open .tab { cursor:auto; }
+.stack .sheet.wait { background:color-mix(in srgb,var(--paper) 38%,var(--page)); border:2px dashed var(--line); box-shadow:none; cursor:default; } .stack .sheet.wait .tab { border:0; color:var(--soft); cursor:default; } .stack .sheet.wait .tab span { display:none; }
+.stack .tab { padding-left:.8rem; } .stack .tab b { white-space:nowrap; } .stack .sheet:not(.open) .tab b { font-size:1.06rem; } .stack .letter, .stack .foot { padding-left:.8rem; }
+.stack .sheet:not(.open) .tab span, .stack .sheet:not(.open) .copy { visibility:hidden; }
+.stack .sheet.arrive { animation:arrive .6s cubic-bezier(.25,.9,.3,1); }
+.stack .job { display:none; }
+@keyframes arrive { from { transform:translate(-55%, 2.2rem) rotate(-4deg); } }
+
+/* The CEO's answer and its stamp */
+.slip { position:relative; background:var(--white); border:2px solid var(--ink); padding:.9rem 1.1rem 1rem; display:flex; flex-direction:column; gap:.7rem; }
+.slip h3 { font-size:1.3rem; } .slip .reason { font-size:1.05rem; line-height:1.4; }
+.slip.empty { background:none; border:2px dashed var(--line); color:var(--soft); }
+.stamp { display:inline-flex; flex-direction:column; align-items:center; align-self:flex-start; justify-self:start; font-family:var(--stencil); font-weight:800; line-height:.9; color:var(--ink); border:.09em solid; padding:.1em .28em .12em; font-size:4.6rem; transform:rotate(-5deg); margin:.1em .15em; white-space:nowrap; }
+.stamp small { font-size:.36em; font-weight:800; letter-spacing:.02em; line-height:1.05; margin-top:.12em; }
+.stamp.right { color:var(--green); } .stamp.wrong { color:var(--red); } .stamp.none { font-size:2.6rem; }
+.stamp.land { animation:land .42s cubic-bezier(.2,.8,.3,1.2) both; }
+@keyframes land { from { transform:scale(2.3) rotate(-16deg); opacity:0; } 60% { opacity:1; } }
+
+/* Groups of choices */
+.picks { display:flex; flex-wrap:wrap; gap:.5rem; } .picks button { background:var(--white); border:2px solid var(--ink); border-radius:4px; padding:.5rem .85rem; min-height:3rem; font-weight:600; font-size:1.05rem; line-height:1.2; text-align:left; } .picks button:hover:not([aria-pressed=true]) { background:var(--carbon); }
+.picks button[aria-pressed=true] { background:var(--ink); color:#fff; }
+
+.tag { display:inline-block; background:var(--white); border:2px solid var(--ink); padding:.05rem .55rem; font-weight:700; font-size:1rem; line-height:1.4; white-space:nowrap; }
+
+@media (max-width:760px) {
+  .stack { flex-direction:column; height:auto; padding-top:0; gap:0; }
+  .stack .sheet { flex:none; height:3.1rem; transform:none; margin:0 0 -.25rem; padding:0; transition:none; } .stack .sheet > * { width:100%; }
+  .stack .sheet.open { flex:none; height:auto; margin-bottom:.35rem; } .stack .sheet .letter { flex:none; font-size:1.05rem !important; }
+  .stack .sheet:not(.open) :is(.letter, .foot) { visibility:hidden; } .stack .sheet:not(.open) .tab span { visibility:visible; }
+  .stack .sheet.wait { margin-bottom:.35rem; } .stack .sheet.arrive { animation-name:arrive-down; }
+  @keyframes arrive-down { from { transform:translateY(-3rem) rotate(-2deg); } }
+}
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
