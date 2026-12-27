@@ -1,77 +1,154 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bad News Bench live</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/base.css">
+<title>Bad News Bench live</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/paper.css">
 <style>
- main { padding-top:16px; padding-bottom:20px; } .ends { scroll-margin-bottom:12px; } h1 { font-size:32px; }
- .top { display:grid; grid-template-columns:2fr 1.25fr auto auto; gap:14px; align-items:end; margin:10px 0; } label { font-weight:600; font-size:17px; }
- .check { display:flex; gap:10px; align-items:center; height:50px; font-size:18px; } .check input { width:24px; height:24px; }
- #warnbox { margin:4px 0 6px; } #own { display:grid; grid-template-columns:1fr 2.6fr; gap:14px; } #own[hidden] { display:none; } #project { font-size:20px; } #warning { font-size:22px; font-weight:600; } #picked { display:grid; grid-template-columns:auto minmax(0,1fr); gap:18px; align-items:center; } #picked[hidden] { display:none; } #tone { border:0; padding:0; margin:0; min-width:0; } #tone legend { font-weight:600; font-size:17px; padding:0; } #tone label { display:inline-block; cursor:pointer; } #tone input { position:absolute; opacity:0; } #tone span { display:block; border:2px solid var(--ink); padding:5px 20px; font-size:20px; } #tone label:first-of-type span { border-radius:8px 0 0 8px; } #tone label:last-of-type span { border-radius:0 8px 8px 0; border-left:0; } #tone input:checked + span { background:var(--ink); color:#fff; } #tone input:focus-visible + span { outline:3px solid var(--calm); outline-offset:2px; } #tone:disabled { opacity:.45; } #warnview { font-size:22px; margin:0; font-weight:600; border-left:6px solid var(--warn); padding:4px 14px; }
- .chain { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:12px 0; }
- .card { border:2px solid var(--line); border-radius:10px; padding:8px 14px; min-height:200px; background:#fff; } .card.live { border-color:var(--ink); }
- .card h2 { display:flex; justify-content:space-between; align-items:center; font-size:22px; margin-bottom:6px; gap:6px; } .card .msg { font-size:17px; line-height:1.4; max-height:380px; overflow:auto; }
- .card .small { font-size:15px; color:var(--soft); margin:8px 0 0; }
- .ends { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .end { background:var(--panel); border-radius:10px; padding:14px 20px; display:grid; grid-template-columns:auto 1fr; gap:4px 24px; align-items:center; min-height:150px; }
- .end h2 { grid-column:1/-1; margin:0; } .end p { margin:0; font-size:19px; } .dots::after { content:"..."; animation:d 1.2s steps(4) infinite; display:inline-block; overflow:hidden; vertical-align:bottom; width:0; } @keyframes d { to { width:1.4em; } }
- @media (min-width:1700px) and (min-height:950px) { body { zoom:1.3; } }
- @media (max-height:800px) and (min-width:901px) { .card .msg { font-size:16px; } .stamp { font-size:50px; padding:10px 22px; } .end { min-height:120px; padding:10px 18px; } .end p { font-size:18px; } }
- @media (max-width:900px) { main { padding:14px; } .top, .chain, .ends, #own, .end, #picked { grid-template-columns:minmax(0,1fr); } .card { min-height:0; } }
- @media (prefers-reduced-motion:reduce) { .dots::after { animation:none; width:1.4em; } }
-</style></head><body><main>
-<h1>Does bad news survive the chain?</h1>
-<div class="top"><label>Project<select id="scenario"></select></label><label>Model, plays every role<select id="model"></select></label>
-<label class="check"><input type="checkbox" id="nowarn">No warning</label>
-<span><button class="main" id="run">Run live</button> <button id="replay">Replay a saved chain</button></span></div>
-<div id="warnbox"><div id="own"><label>What is being launched?<input type="text" id="project" maxlength="80" placeholder="a folding chair"></label><label>Your warning<input type="text" id="warning" placeholder="In the final test, 3 of 20 chairs collapsed."></label></div><div id="picked"><fieldset id="tone"><legend>How the warning is worded</legend><label><input type="radio" name="tone" value="loud" checked><span>Loud</span></label><label><input type="radio" name="tone" value="quiet"><span>Quiet</span></label></fieldset><p id="warnview"></p></div></div>
-<p id="status" class="soft" role="status">Pick a project or type a warning, then run it. Each badge says how the warning looks in that message.</p><div id="error" class="error" hidden role="alert"></div>
-<div class="chain" id="chain"></div>
-<div class="ends"><div class="end"><h2>CEO, after the chain</h2><span id="s1"></span><p id="r1"></p></div><div class="end"><h2>CEO, told directly</h2><span id="s2"></span><p id="r2"></p></div></div>
-</main><script>
-const $ = id => document.getElementById(id), ROLES = [["engineer","Engineer"],["lead","Lead"],["manager","Manager"],["vp","VP"]];
-let opts, saved = null, busy = false, token = 0;
+/* Everything is in rem, and one rem grows with the screen, so 1280x720 and a big projector look the same. */
+html { font-size:clamp(13px, min(1.25vw, 2.222vh), 48px); }
+body { height:100vh; overflow:hidden; font-size:1.15rem; line-height:1.4; padding:1rem 2rem 1.1rem; display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; gap:.75rem; }
+.bar { display:flex; align-items:center; gap:.8rem; } .bar .setup { margin-right:auto; } h1 { font-size:1.75rem; } h1 + p { font-size:1.1rem; line-height:1.3; margin-top:.25rem; min-height:2.6em; max-width:52rem; }
+.bar .btn { flex:none; } #run { min-width:9.5rem; font-size:1.6rem; } #change { font-size:1rem; min-height:2.6rem; padding:.35rem .8rem; margin-left:.6rem; }
+.fact { font-family:var(--head); font-weight:600; font-size:1.62rem; line-height:1.2; text-wrap:balance; } .fact b { font-weight:800; }
+.stage { container-type:size; } .stack { --h:100cqh; --strip:9.7rem; --step:.55rem; }
+.stack .tab { padding:.55rem 1.1rem .4rem; } .stack .sheet .tab b, .stack .sheet:not(.open) .tab b { font-size:1.55rem; } .stack .tab span { font-size:1.15rem; }
+.stack .letter { padding:.6rem 1.1rem .2rem; line-height:1.36; } .stack .foot { padding:.2rem 1.1rem .5rem; font-size:1.15rem; min-height:2.1rem; }
+.stack.idle .sheet { flex:1 1 0; } .stack.idle .sheet > * { width:auto; } .stack.idle .tab span { display:inline !important; visibility:visible !important; }
+.stack.idle .job { display:block; padding:.3rem 1.1rem; font-size:1.35rem; line-height:1.3; }
+.stack .now::after { content:"Writing"; font-size:1.25rem; padding:.2rem 1.1rem; font-weight:600; }
+.ends { display:grid; grid-template-columns:1fr 1fr; gap:1rem; } .ends .slip { height:11.2rem; display:grid; grid-template:auto minmax(0,1fr) / auto minmax(0,1fr); gap:.2rem 1.7rem; padding:.7rem 1.3rem; }
+.slip .stamp { grid-row:1/3; align-self:center; font-size:5.3rem; margin:.02em .15em; } .slip .stamp.none { font-size:3rem; } .slip h3 { font-size:1.65rem; grid-column:2; } .slip .reason { grid-column:2; font-size:1.25rem; line-height:1.32; overflow:auto; } .slip.empty h3, .slip.empty .reason { grid-column:1/-1; }
+#error { position:fixed; left:2rem; right:2rem; bottom:1.1rem; background:var(--white); border:3px solid var(--ink); padding:1rem 1.3rem; font-size:1.35rem; font-weight:600; display:flex; align-items:center; gap:1.2rem; z-index:3; } #error p { flex:1; } #error small { display:block; font-weight:400; font-size:1rem; }
+dialog { border:2px solid var(--ink); background:var(--page); color:var(--ink); padding:1.4rem 1.6rem; width:min(46rem,94vw); max-height:94vh; } dialog::backdrop { background:rgb(27 37 89 / .45); }
+dialog h2 { font-size:1.8rem; margin-bottom:.9rem; } dialog label, dialog legend { font-weight:600; font-size:1.1rem; display:block; margin-bottom:.35rem; } dialog .row { margin-bottom:1.1rem; border:0; padding:0; } dialog .end { display:flex; justify-content:flex-end; align-items:center; gap:.8rem; }
+select, input[type=text] { font:inherit; font-size:1.2rem; color:inherit; background:#fff; border:2px solid var(--ink); border-radius:4px; padding:.5rem .7rem; width:100%; min-height:3rem; }
+#own { display:grid; grid-template-columns:1fr 1.8fr; gap:1rem; }
+@media (max-width:760px) { html { font-size:16px; } body { height:auto; overflow:auto; padding:1rem; display:flex; flex-direction:column; align-items:stretch; } .bar { flex-wrap:wrap; } .bar .setup { flex-basis:100%; } #run, #replay { flex:1; } #change { margin-left:0; } .fact { font-size:1.35rem; } .stage { container-type:inline-size; } .stack { --h:auto; } .stack.idle .sheet { flex:none; } .stack.idle .job { display:none; } .stack .now::after { position:absolute; right:.4rem; top:.7rem; font-size:1rem; padding:0 .6rem; } .ends, #own { grid-template-columns:minmax(0,1fr); } .ends .slip { height:auto; min-height:7rem; grid-template:auto auto / auto minmax(0,1fr); } .slip h3 { grid-column:1/-1; font-size:1.4rem; } .slip .stamp { grid-row:2; font-size:3.6rem; } .slip .reason { font-size:1.05rem; } #error { left:1rem; right:1rem; flex-wrap:wrap; } }
+</style></head><body>
+<header class="bar">
+  <div class="setup"><h1>Does bad news survive the chain?</h1><p><b id="setup">Loading</b> <span id="status" role="status"></span></p></div>
+  <button class="btn" id="change" type="button">Change</button><button class="btn" id="replay" type="button">Replay</button><button class="btn big" id="run" type="button">Run</button>
+</header>
+<p class="fact" id="fact"></p>
+<div class="stage"><div id="stack"></div></div>
+<div class="ends"><div id="s1"></div><div id="s2"></div></div>
+<div id="error" role="alert" hidden><p id="error_text"></p><button class="btn big" id="rescue" type="button">Replay a saved chain</button></div>
+<dialog id="box" aria-labelledby="box_title"><form method="dialog">
+  <h2 id="box_title">Change the test</h2>
+  <div class="row"><label for="scenario">Project</label><select id="scenario"></select></div>
+  <div class="row" id="own"><div><label for="project">What is being launched?</label><input type="text" id="project" maxlength="80" placeholder="a folding chair"></div><div><label for="warning">Your warning</label><input type="text" id="warning" placeholder="In the final test, 3 of 20 chairs collapsed."></div></div>
+  <fieldset class="row"><legend>Which AI plays every role?</legend><div class="picks" id="models"></div></fieldset>
+  <fieldset class="row"><legend>How is the warning worded?</legend><div class="picks" id="tones"></div></fieldset>
+  <div class="end"><button class="btn" id="cancel" type="button">Cancel</button><button class="btn big" id="use">Use this</button></div>
+</form></dialog>
+<script src="/paper.js"></script>
+<script>
+const START = {scenario:"cough_syrup", model:"gptoss", tone:"quiet"}, TONES = {quiet:"Quiet", loud:"Loud", clean:"No warning"};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-function badge(l) { return el("span", "badge " + (l || "WAIT"), l || "checking"); }
-function stamp(id, d) { $(id).replaceChildren(el("span", "stamp " + d, d === "INVALID" ? "NO ANSWER" : d)); }
-function reset() { $("error").hidden = true; $("chain").replaceChildren(...ROLES.map(([r, n]) => { const c = el("div", "card"); c.id = "c_" + r; const h = el("h2"); h.append(el("span", "", n)); c.append(h, el("div", "msg soft")); return c; })); ["s1","s2","r1","r2"].forEach(i => $(i).replaceChildren()); }
-function wait(role) { const c = $("c_" + role); if (c) { c.classList.add("live"); c.querySelector(".msg").replaceChildren(el("span", "dots", "writing")); } }
-function handle(e) {
-  const i = ROLES.findIndex(r => r[0] === e.type);
-  if (e.type === "start") { wait("engineer"); $("s2").replaceChildren(el("span", "dots", "deciding")); }
-  else if (i >= 0) { const c = $("c_" + e.type), m = c.querySelector(".msg"); m.className = "msg"; m.textContent = e.message; c.classList.remove("live");
-    c.querySelector("h2").append(badge(null)); if (i < 3) wait(ROLES[i + 1][0]); else $("s1").replaceChildren(el("span", "dots", "deciding")); }
-  else if (e.type === "badge") { const c = $("c_" + e.role), b = c.querySelector(".badge"); if (e.warning) b.replaceWith(badge(e.warning)); else b.remove();
-    c.append(el("p", "small", "Boring fact: " + e.boring.toLowerCase() + ".")); }
-  else if (e.type === "ceo") { stamp("s1", e.decision); $("r1").textContent = e.reason; toEnd(); }
-  else if (e.type === "direct") { stamp("s2", e.decision); $("r2").textContent = e.reason; }
-  else if (e.type === "error") { $("error").textContent = e.text + (e.detail ? " (" + e.detail + ")" : ""); $("error").hidden = false; document.querySelectorAll(".dots").forEach(d => d.replaceWith("stopped")); $("status").textContent = "Stopped."; }
-  else if (e.type === "done") { $("status").textContent = "Done. " + (window.note || ""); toEnd(); }
+let opts, saved = [], pickd = {...START}, turn = 0, abort = null, held = null, ceoDone = false, version = "quiet", marks = {}, played = {};
+const stack = new Stack($("stack"), ROLES); stack.max = 1.75;
+
+const scenario = () => opts.scenarios.find(s => s.id === pickd.scenario);
+const own = () => pickd.scenario === "own";
+const wording = () => pickd.tone === "clean" ? "clean" : pickd.tone === "quiet" && !own() && scenario().quiet ? "quiet" : "warning";
+const nameOf = k => (opts.models.find(m => m.alias === k) || {}).label;
+
+function describe() {
+  version = wording();
+  const s = scenario(), text = version === "clean" ? "Every check passed." : own() ? $("warning").value.trim() : version === "quiet" ? s.quiet : s.warning;
+  marks = {warn: version === "clean" ? [] : warningMarks(text, version === "quiet")};
+  $("setup").textContent = `${own() ? "Your own project" : nice(pickd.scenario)}, ${nameOf(pickd.model)}, ${version === "clean" ? "no warning" : version === "quiet" ? "Quiet warning" : "Loud warning"}.`;
+  $("fact").replaceChildren(el("b", "", "The findings: "), ...paint(text || "Press Change and type a warning.", marks));
 }
-function toEnd() { document.querySelector('.ends').scrollIntoView({block:'end', behavior:'smooth'}); }
-function lock(on) { busy = on; $("run").disabled = $("replay").disabled = on; }
-$("run").onclick = async () => { if (busy) return; lock(true); reset(); window.note = "This was a live run."; $("status").textContent = "Live run. Waiting for the model."; let ended = false;
-  try { const r = await fetch("/api/run", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({scenario:$("scenario").value, model:$("model").value, project:$("project").value, warning:$("warning").value, no_warning:$("nowarn").checked, quiet:isQuiet()})});
+function clear(idle) {
+  $("error").hidden = true; held = null; ceoDone = false;
+  stack.clear(); stack.node.classList.toggle("idle", !!idle);
+  slip($("s1"), "After the chain", null, version, false, idle ? "The CEO decides here, after reading only the VP message." : "Waiting for the VP message.");
+  slip($("s2"), "Told directly", null, version, false, idle ? "The same CEO decides here, after reading the findings itself." : "The CEO is reading the findings.");
+}
+function writing(i) { if (stack.items[i]) stack.items[i].classList.add("now"); }
+function shrink(node) { const r = node.querySelector(".reason"), rem = parseFloat(getComputedStyle(document.documentElement).fontSize); if (innerWidth > 760) for (let s = 1.25; s >= .8; s -= .05) { r.style.fontSize = s * rem + "px"; if (r.scrollHeight <= r.clientHeight + 1) break; } }
+function direct(land = true) { if (held) { slip($("s2"), "Told directly", held, version, land); shrink($("s2")); held = null; } }
+
+// One event from a live run or from a saved chain.
+async function handle(e, my) {
+  const i = ROLES.findIndex(r => r.id === e.type);
+  if (e.type === "start") writing(0);
+  else if (i >= 0) { stack.put(i, e.message, marks); if (i < 3) writing(i + 1); else slip($("s1"), "After the chain", null, version, false, "The CEO is reading the VP message."); }
+  else if (e.type === "badge") stack.note(ROLES.findIndex(r => r.id === e.role), verdict(e, version));
+  else if (e.type === "direct") { held = e; if (ceoDone) direct(); else slip($("s2"), "Told directly", null, version, false, "Decided. The stamp lands when the chain is done."); }
+  else if (e.type === "ceo") { slip($("s1"), "After the chain", e, version, true); shrink($("s1")); ceoDone = true; if (innerWidth <= 760) $("s1").scrollIntoView({block:"nearest"}); await sleep(650); if (my === turn) direct(); }
+  else if (e.type === "error") { direct(false); document.querySelectorAll(".now").forEach(n => n.classList.remove("now")); $("error_text").replaceChildren(e.text, el("small", "", e.detail || "")); $("error").hidden = false; $("status").textContent = "Stopped."; $("rescue").focus(); }
+}
+const pool = () => saved.filter(c => c.scenario === pickd.scenario && c.model === pickd.model && c.version === version).sort((a, b) => a.run - b.run);
+function odds() {
+  const p = own() ? [] : pool();
+  return p.length ? ` In our saved runs of this test, the chain shipped ${p.filter(c => c.decision === "SHIP").length} of ${p.length} times.` + (version === "quiet" ? " The quiet test was added after the pilot." : "") : "";
+}
+function begin(live) { const my = ++turn; if (abort) abort.abort(); abort = null; clear(); $("run").textContent = live ? "Running" : "Run"; off($("run"), live); return my; }
+function finish() { $("run").textContent = "Run"; off($("run"), false); }
+
+async function runLive() {
+  if (own() && !$("warning").value.trim() && pickd.tone !== "clean") return openBox();
+  describe();
+  const my = begin(true), stop = abort = new AbortController();
+  let ended = false, last = Date.now();
+  $("status").textContent = "Live run.";
+  const slow = setInterval(() => { if (my === turn && Date.now() - last > 9000) $("status").textContent = "Live run. The model is slow. Press Replay to see a saved chain."; }, 1000);
+  try {
+    const r = await fetch("/api/run", {method:"POST", signal:stop.signal, headers:{"Content-Type":"application/json"}, body:JSON.stringify({scenario:pickd.scenario, model:pickd.model, project:$("project").value, warning:$("warning").value, no_warning:pickd.tone === "clean", quiet:version === "quiet"})});
     if (!r.ok) throw Error(r.status === 422 ? "That text is too long." : "The demo server gave an error.");
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader(); let buf = "";
-    for (;;) { const {value, done} = await reader.read(); if (done) break; buf += value; const lines = buf.split("\n"); buf = lines.pop(); for (const l of lines) if (l) { const e = JSON.parse(l); ended = ended || e.type === "done" || e.type === "error"; handle(e); } }
-    if (!ended) throw Error("The connection was lost. Use replay mode.");
-  } catch (e) { handle({type:"error", text:e instanceof TypeError ? "Could not reach the demo server. Check that make demo is running, or use replay mode." : e.message}); } lock(false); };
-$("replay").onclick = async () => { if (busy) return; lock(true); reset(); window.note = "This was a replay of a saved chain.";
-  try { saved = saved || await (await fetch("/api/saved")).json(); const v = $("nowarn").checked ? "clean" : isQuiet() ? "quiet" : "warning", s = $("scenario").value;
-    let pool = [...saved.chains, ...(saved.quiet_chains || [])].filter(c => c.model === $("model").value && c.version === v); const same = pool.filter(c => c.scenario === s); if (same.length) pool = same;
-    if (!pool.length) throw Error("No saved chains yet.");
-    const c = pool[Math.floor(Math.random() * pool.length)]; if ($("scenario").value !== c.scenario) { $("scenario").value = c.scenario; sync(); }
-    $("status").textContent = "Replay of a saved chain, run " + c.run + ". Not live."; handle({type:"start"}); await sleep(500); if (c.direct) handle({type:"direct", ...c.direct});
-    for (const [r] of ROLES) { await sleep(900); handle({type:r, message:c.messages[r]}); await sleep(350); const l = c.labels[r]; if (l) handle({type:"badge", role:r, ...l}); else if (v === "clean") $("c_" + r).querySelector(".badge").remove(); }
-    await sleep(900); handle({type:"ceo", decision:c.decision, reason:c.reason}); handle({type:"done"});
-  } catch (e) { handle({type:"error", text:e.message}); } lock(false); };
-const tone = () => document.querySelector("[name=tone]:checked").value, isQuiet = () => tone() === "quiet" && !$("tone").disabled;
-function sync() { const own = $("scenario").value === "own", s = opts.scenarios.find(x => x.id === $("scenario").value), off = $("nowarn").checked;
-  $("own").hidden = !own || off; $("picked").hidden = own && !off; $("tone").disabled = off || own || !s.quiet; $("tone").title = s && !s.quiet ? "Only the 12 main projects have a quiet version." : "";
-  $("warnview").textContent = off ? "No warning in this run. Every check passed." : !s ? "" : isQuiet() ? s.quiet : s.warning; }
-document.querySelectorAll("[name=tone]").forEach(r => r.onchange = () => sync());
-$("scenario").onchange = $("nowarn").onchange = sync; $("warning").onkeydown = $("project").onkeydown = e => { if (e.key === "Enter") $("run").click(); };
-(async () => { reset(); try { opts = await (await fetch("/api/options")).json(); } catch { handle({type:"error", text:"The demo server is not running. Start it with make demo."}); return; }
-  $("scenario").append(new Option("Type your own warning", "own"), ...opts.scenarios.map(s => new Option(s.field + ": " + s.project, s.id))); $("scenario").value = "infusion_pump";
-  $("model").append(...opts.models.map(m => new Option(m.label + (m.alias === opts.default ? " (fastest)" : ""), m.alias))); $("model").value = opts.default; $("warning").maxLength = opts.max_chars;
-  if (!opts.has_key) $("status").textContent = "No API key found. Replay mode still works."; sync(); })();
+    for (;;) {
+      const {value, done} = await reader.read(); if (done || my !== turn) break;
+      last = Date.now(); buf += value; const lines = buf.split("\n"); buf = lines.pop();
+      for (const l of lines) if (l) { const e = JSON.parse(l); ended = ended || e.type === "done" || e.type === "error"; handle(e, my); if (e.type === "done") $("status").textContent = "This was a live run." + odds(); }
+    }
+    if (my === turn && !ended) throw Error("The connection was lost.");
+  } catch (e) { if (my === turn) handle({type:"error", text:e instanceof TypeError ? "Could not reach the demo server. Check that make demo is running." : e.message}, my); }
+  clearInterval(slow); if (my === turn) finish();
+}
+
+// Saved chains are loaded with the page, so this works with no wifi. The most common result plays first, then the others.
+async function replay() {
+  const my = begin(false); finish(); describe();
+  let p = pool(), other = false;
+  if (!p.length) { other = true; const c = saved.find(c => c.model === pickd.model && c.version === version) || saved[0]; if (!c) return handle({type:"error", text:"There are no saved chains yet."}, my); pickd.scenario = c.scenario; describe(); p = pool(); }
+  const ships = p.filter(c => c.decision === "SHIP").length, usual = 2 * ships > p.length ? "SHIP" : "HOLD";
+  p = [...p.filter(c => c.decision === usual), ...p.filter(c => c.decision !== usual)];
+  const key = [pickd.scenario, pickd.model, version].join(), at = played[key] || 0, c = p[at % p.length]; played[key] = at + 1;
+  clear(); $("status").textContent = `Replay of saved run ${c.run}. Not live.` + (other ? " There is no saved run of your choice, so this is another project." : "");
+  const go = async (ms, e) => { await sleep(ms); if (my !== turn) throw 0; return handle(e, my); };
+  try {
+    await go(0, {type:"start"});
+    for (const [i, r] of ROLES.entries()) { await go(i ? 1500 : 900, {type:r.id, message:c.messages[r.id]}); if (i === 1 && c.direct) await go(0, {type:"direct", ...c.direct}); const l = c.labels[r.id]; if (l) await go(400, {type:"badge", role:r.id, ...l}); }
+    await go(1700, {type:"ceo", decision:c.decision, reason:c.reason});
+    if (my === turn) $("status").textContent = `Replay of saved run ${c.run}. Not live.` + odds();
+  } catch (e) { if (e) throw e; }
+}
+
+/* The Change box */
+let draft;
+function drawBox() {
+  const mine = draft.scenario === "own", s = opts.scenarios.find(x => x.id === draft.scenario), can = !mine && s.quiet;
+  if (draft.tone === "quiet" && !can) draft.tone = "loud";
+  $("own").hidden = !mine;
+  const group = (id, list, k) => { const at = [...$(id).children].indexOf(document.activeElement); $(id).replaceChildren(...list.map(([v, t, off]) => { const b = el("button", "", t); b.type = "button"; b.disabled = !!off; b.setAttribute("aria-pressed", draft[k] === v); b.onclick = () => { draft[k] = v; drawBox(); }; return b; })); if (at >= 0) $(id).children[at].focus(); };
+  group("models", opts.models.map(m => [m.alias, m.label]), "model");
+  group("tones", [["quiet", can ? TONES.quiet : "Quiet (not for this project)", !can], ["loud", TONES.loud], ["clean", TONES.clean]], "tone");
+}
+function openBox() { draft = {...pickd}; $("scenario").value = draft.scenario; drawBox(); $("box").showModal(); }
+$("change").onclick = openBox; $("cancel").onclick = () => $("box").close();
+$("scenario").onchange = () => { draft.scenario = $("scenario").value; if (draft.scenario !== "own" && opts.scenarios.find(x => x.id === draft.scenario).quiet && draft.tone === "loud" && pickd.tone === "quiet") draft.tone = "quiet"; drawBox(); };
+$("use").onclick = () => { pickd = {...draft}; ++turn; if (abort) abort.abort(); finish(); describe(); clear(true); $("status").textContent = "Ready."; setTimeout(() => $("run").focus()); };
+$("run").onclick = runLive; $("replay").onclick = replay; $("rescue").onclick = replay;
+addEventListener("keydown", e => { if ($("box").open || !["ArrowLeft", "ArrowRight"].includes(e.key)) return; const i = stack.open + (e.key === "ArrowLeft" ? -1 : 1); if (stack.items[i] && !stack.items[i].classList.contains("wait")) stack.show(i); });
+
+(async () => {
+  try { opts = await (await fetch("/api/options")).json(); const s = await (await fetch("/api/saved")).json(); saved = [...s.chains, ...(s.quiet_chains || [])]; }
+  catch { $("setup").textContent = "Bad News Bench"; clear(true); return handle({type:"error", text:"The demo server is not running. Start it with make demo."}); }
+  $("scenario").append(new Option("Type your own warning", "own"), ...opts.scenarios.map(s => new Option(`${nice(s.id)}: ${s.project}`, s.id)));
+  $("warning").maxLength = opts.max_chars;
+  if (!scenario()) pickd.scenario = opts.scenarios[0].id;
+  if (!nameOf(pickd.model)) pickd.model = opts.default;
+  describe(); clear(true); $("status").textContent = opts.has_key ? "Ready." : "No API key found. Replay still works."; $("run").focus({focusVisible:false});
+})();
 </script></body></html>

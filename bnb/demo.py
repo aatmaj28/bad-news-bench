@@ -9,6 +9,7 @@ import webbrowser
 import uvicorn
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -144,9 +145,17 @@ def page():
     return FileResponse(WEB / "demo.html")
 
 
-@app.get("/base.css")
+@app.get("/paper.css")
 def css():
-    return FileResponse(WEB / "base.css")
+    return FileResponse(ROOT / "docs" / "paper.css")
+
+
+@app.get("/paper.js")
+def js():
+    return FileResponse(ROOT / "docs" / "paper.js")
+
+
+app.mount("/fonts", StaticFiles(directory=ROOT / "docs" / "fonts"))      # local fonts, so the page needs no wifi
 
 
 app.state.mock = None
