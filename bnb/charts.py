@@ -4,7 +4,7 @@ import math
 
 from .config import ROLES
 
-WARNING, BORING, INK, SOFT, GRID = "#c2410c", "#1d4ed8", "#1a1a1a", "#555555", "#dddddd"
+WARNING, BORING, INK, SOFT, GRID = "#D3202B", "#46507E", "#1B2559", "#46507E", "#D8E0EF"
 NAMES = {"engineer": "Engineer", "lead": "Lead", "manager": "Manager", "vp": "VP"}
 W, H, LEFT, RIGHT, TOP, BOTTOM = 560, 410, 64, 14, 56, 60
 
@@ -16,7 +16,7 @@ def survival_svg(hops: dict, title: str) -> str:
     y = lambda v: TOP + plot_h * (1 - v)
     n = hops["engineer"]["warning"]["INTACT"]["n"]
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" '
-           f'font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">',
+           f'font-family="Instrument Sans, system-ui, -apple-system, Segoe UI, Arial, sans-serif">',
            f"<title>{title}</title>",
            f"<desc>Share of messages that keep each fact intact after each role, with 95% intervals over {n} scenarios.</desc>",
            f'<rect width="{W}" height="{H}" fill="#ffffff"/>']
@@ -48,7 +48,7 @@ def survival_svg(hops: dict, title: str) -> str:
     return "\n".join(out) + "\n</svg>\n"
 
 
-CHAIN, DIRECT = "#6a4ce2", "#008a17"
+CHAIN, DIRECT = "#1B2559", "#B07A12"
 
 
 def decisions_svg(scopes: dict, names: dict) -> str:
@@ -60,7 +60,7 @@ def decisions_svg(scopes: dict, names: dict) -> str:
     block = 40 + row * len(scopes) + 34
     height = 46 + 2 * block
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {height}" role="img" '
-           f'font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">',
+           f'font-family="Instrument Sans, system-ui, -apple-system, Segoe UI, Arial, sans-serif">',
            "<title>Wrong final decisions, after the chain and told directly</title>",
            f'<rect width="{W}" height="{height}" fill="#ffffff"/>',
            f'<circle cx="10" cy="20" r="6" fill="{CHAIN}"/><text x="22" y="27" font-size="20" fill="{INK}">After the chain</text>',
