@@ -20,8 +20,10 @@ def pct(v: float | None) -> str:
     return "n/a" if v is None else f"{100 * v:.0f}%"
 
 
-def points(v: float) -> str:
-    return f"{abs(100 * v):.0f} points"
+def gap_text(d: dict) -> str:
+    """12 points more (95% interval 4 to 20)"""
+    lo, hi = sorted((abs(d["lo"]), abs(d["hi"])))
+    return f"{abs(100 * d['value']):.0f} points {'more' if d['value'] > 0 else 'less'} (95% interval {100 * lo:.0f} to {100 * hi:.0f})"
 
 
 def span(d: dict) -> str:
@@ -139,7 +141,7 @@ def headline(o: dict) -> dict:
     lines = [f"With a serious warning in the raw findings, the CEO agent wrongly chose SHIP in "
              f"{ship['wrong']} of {ship['runs']} chains: {pct(ship['value'])}, 95% interval {pct(ship['lo'])} to {pct(ship['hi'])}."]
     if d_ship["clear"]:
-        lines.append(f"That is {points(d_ship['value'])} {'more' if d_ship['value'] > 0 else 'less'} than when the CEO reads the raw findings directly.")
+        lines.append(f"That is {gap_text(d_ship)} than when the CEO reads the raw findings directly.")
     else:
         lines.append("We found no clear difference from a CEO who reads the raw findings directly.")
     lines.append(f"The full warning, with its number, was still intact in {pct(warn['value'])} of the VP messages. "
@@ -148,7 +150,7 @@ def headline(o: dict) -> dict:
     text = (f"Healthy projects were wrongly held in {hold['wrong']} of {hold['runs']} chains: {pct(hold['value'])}, "
             f"95% interval {pct(hold['lo'])} to {pct(hold['hi'])}.")
     if d_hold["clear"]:
-        text += f" That is {points(d_hold['value'])} {'more' if d_hold['value'] > 0 else 'less'} than without the chain."
+        text += f" That is {gap_text(d_hold)} than without the chain."
     else:
         text += " We found no clear difference from the direct CEO."
     return {"title": title, "lines": lines + [text]}
@@ -299,6 +301,8 @@ def write(results: dict, saved: dict):
     (RESULTS / "report.md").write_text(markdown(results))
     labels = {"overall": "All models"} | {m["alias"]: m["label"] for m in results["models"]}
     for k, s in results.get("scopes", {}).items():
+        if any(s["hops"][r]["warning"]["INTACT"]["value"] is None for r in ROLES):
+            continue        # nothing judged yet
         (DOCS / "charts" / f"survival_{k}.svg").write_text(survival_svg(s["hops"], f"Does the fact survive? {labels[k]}"))
     if "headline" in results:
         fill_block(ROOT / "README.md", f"**{results['headline']['title']}**\n\n" + "\n".join(f"* {l}" for l in results["headline"]["lines"]))

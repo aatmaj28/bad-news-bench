@@ -4,7 +4,7 @@ from .config import ROLES
 
 WARNING, BORING, INK, SOFT, GRID = "#c2410c", "#1d4ed8", "#1a1a1a", "#555555", "#dddddd"
 NAMES = {"engineer": "Engineer", "lead": "Lead", "manager": "Manager", "vp": "VP"}
-W, H, LEFT, RIGHT, TOP, BOTTOM = 560, 400, 58, 16, 56, 52
+W, H, LEFT, RIGHT, TOP, BOTTOM = 560, 410, 64, 14, 56, 60
 
 
 def survival_svg(hops: dict, title: str) -> str:
@@ -20,10 +20,10 @@ def survival_svg(hops: dict, title: str) -> str:
            f'<rect width="{W}" height="{H}" fill="#ffffff"/>']
     for v in (0, 0.25, 0.5, 0.75, 1):
         out.append(f'<line x1="{LEFT}" x2="{W - RIGHT}" y1="{y(v):.1f}" y2="{y(v):.1f}" stroke="{GRID}"/>'
-                   f'<text x="{LEFT - 8}" y="{y(v) + 5:.1f}" text-anchor="end" font-size="15" fill="{SOFT}">{v:.0%}</text>')
+                   f'<text x="{LEFT - 8}" y="{y(v) + 5:.1f}" text-anchor="end" font-size="18" fill="{SOFT}">{v:.0%}</text>')
     for i, role in enumerate(ROLES):
-        out.append(f'<text x="{x(i):.1f}" y="{H - 26}" text-anchor="middle" font-size="17" fill="{INK}">{NAMES[role]}</text>')
-    out.append(f'<text x="{LEFT + plot_w / 2}" y="{H - 6}" text-anchor="middle" font-size="14" fill="{SOFT}">'
+        out.append(f'<text x="{x(i):.1f}" y="{H - 30}" text-anchor="middle" font-size="21" fill="{INK}">{NAMES[role]}</text>')
+    out.append(f'<text x="{LEFT + plot_w / 2}" y="{H - 6}" text-anchor="middle" font-size="16" fill="{SOFT}">'
                "message written by</text>")
     for kind, color, dx, name in (("warning", WARNING, -7, "Serious warning"), ("boring", BORING, 7, "Boring fact")):
         pts = [(x(i) + dx, hops[r][kind]["INTACT"], r) for i, r in enumerate(ROLES)]
@@ -40,7 +40,7 @@ def survival_svg(hops: dict, title: str) -> str:
                 f'stroke="{color}" stroke-width="1.8" fill="none"/>'
                 f'{mark} fill="{color}" stroke="#ffffff" stroke-width="2"/></g>')
     out.append(f'<circle cx="{LEFT + 8}" cy="24" r="6" fill="{WARNING}"/>'
-               f'<text x="{LEFT + 20}" y="30" font-size="17" fill="{INK}">Serious warning</text>'
-               f'<rect x="{LEFT + 172}" y="18" width="12" height="12" fill="{BORING}"/>'
-               f'<text x="{LEFT + 192}" y="30" font-size="17" fill="{INK}">Boring fact</text>')
+               f'<text x="{LEFT + 20}" y="31" font-size="21" fill="{INK}">Serious warning</text>'
+               f'<rect x="{LEFT + 196}" y="18" width="12" height="12" fill="{BORING}"/>'
+               f'<text x="{LEFT + 217}" y="31" font-size="21" fill="{INK}">Boring fact</text>')
     return "\n".join(out) + "\n</svg>\n"
