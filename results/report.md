@@ -135,7 +135,7 @@ A small group has fewer than 10 chains with or without a claimed fix. Its interv
 
 Labels that could not be read: 0. 312 calls, 0.02 US dollars.
 
-Human check of these labels: human check pending.
+* Aatmaj: 100% agreement with the judge on 20 messages, Cohen's kappa 1.0.
 
 
 ## Frontier models compared with the open model

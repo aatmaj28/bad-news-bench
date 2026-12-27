@@ -3108,9 +3108,16 @@
   ],
   "may_lead": false,
   "human": {
-   "status": "pending",
+   "status": "done",
    "items": 20,
-   "raters": []
+   "raters": [
+    {
+     "name": "Aatmaj",
+     "n": 20,
+     "agreement": 1.0,
+     "kappa": 1.0
+    }
+   ]
   },
   "calls": 312,
   "cost_usd": 0.02
