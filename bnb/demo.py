@@ -37,6 +37,7 @@ class Ask(BaseModel):
     project: str = Field("", max_length=80)
     warning: str = Field("", max_length=MAX_CHARS)
     no_warning: bool = False
+    quiet: bool = False
 
 
 def clean_text(text: str) -> str:
@@ -69,13 +70,14 @@ async def live(ask: Ask, client: Client):
     if scenario is None or model is None:
         yield {"type": "error", "text": "Please type a warning, or pick a project from the list."}
         return
-    version = "clean" if ask.no_warning else "warning"
+    version = "clean" if ask.no_warning else "quiet" if ask.quiet and scenario.quiet else "warning"
+    fact = scenario.quiet if version == "quiet" else scenario.warning
     raw, run_id, events = findings(scenario, version, 1), uuid.uuid4().hex[:8], asyncio.Queue()
     pilot = read_pilot_decision()
     yield {"type": "start", "raw": raw}
 
     async def badge(role, message):
-        labels = await judge_message(client, f"demo/{run_id}/{role}/judge", scenario.warning, scenario.boring, message)
+        labels = await judge_message(client, f"demo/{run_id}/{role}/judge", fact, scenario.boring, message)
         await events.put({"type": "badge", "role": role, "warning": None if ask.no_warning else labels["warning"], "boring": labels["boring"]})
 
     async def chain():
@@ -127,7 +129,7 @@ async def run(ask: Ask):
 @app.get("/api/options")
 def options():
     return {"models": [{"alias": m.alias, "label": m.label} for m in CFG.models], "default": CFG.demo_default_model,
-            "scenarios": [{"id": s.id, "field": s.field, "project": s.project, "warning": s.warning} for s in SCENARIOS.values()],
+            "scenarios": [{"id": s.id, "field": s.field, "project": s.project, "warning": s.warning, "quiet": s.quiet} for s in SCENARIOS.values()],
             "max_chars": MAX_CHARS, "has_key": bool(api_key())}
 
 

@@ -13,7 +13,8 @@ from .judge import LABELS
 from .stats import by_scenario, difference, rate
 
 DOCS, RESULTS = ROOT / "docs", ROOT / "results"
-RIGHT = {"warning": "HOLD", "clean": "SHIP"}
+RIGHT = {"warning": "HOLD", "quiet": "HOLD", "clean": "SHIP"}
+QUIET = ("quiet", "quiet_direct", "judge/quiet")       # id prefixes of the extra test
 
 
 def pct(v: float | None) -> str:
@@ -126,6 +127,44 @@ def failures(chains: list[dict], labels: dict) -> list[dict]:
     return sorted(bad, key=lambda c: (c["version"] != "warning", vp(c), c["id"]))
 
 
+def quiet_text(o: dict) -> str:
+    """One plain sentence on the Quiet Warnings test, written from its own numbers."""
+    c, d, gap = o["chain"], o["direct"], o["difference"]
+    text = (f"With a quiet warning, the CEO wrongly chose SHIP in {c['wrong']} of {c['runs']} chains: {pct(c['value'])}, "
+            f"95% interval {pct(c['lo'])} to {pct(c['hi'])}. Told directly, it was {d['wrong']} of {d['runs']}: {pct(d['value'])}, "
+            f"95% interval {pct(d['lo'])} to {pct(d['hi'])}.")
+    if gap["clear"]:
+        return text + f" The chain is {gap_text(gap)}."
+    return text + " We found no clear difference between the chain and the direct CEO."
+
+
+async def quiet_test(client: Client, cfg, limit: int | None, S: tuple) -> tuple[dict, list[dict]]:
+    """The Quiet Warnings test, added after the pilot. Built only from its own calls."""
+    chains, f1 = await ex.chains(client, "quiet", "main", ["quiet"], limit)
+    direct, f2 = await ex.direct(client, "quiet_direct", "main", ["quiet"])
+    labels, f3 = await ex.judged(client, chains, "")
+    out = {"label": "added after the pilot", "runs": cfg.runs["quiet"], "planned": 12 * len(cfg.models) * cfg.runs["quiet"],
+           "chains": len(chains), "direct": len(direct),
+           "status": "none" if not chains or not direct else "partial" if f1 or f2 or f3 else "complete"}
+    if out["status"] == "none":
+        return out, []
+    as_warning = lambda rows: [r | {"version": "warning"} for r in rows]      # same grading: HOLD is right
+    c, d = as_warning(chains), as_warning(direct)
+    out["scopes"] = {}
+    for k in ["overall", *(m.alias for m in cfg.models)]:
+        s = scope_stats(*([r for r in rows if k in ("overall", r["model"])] for rows in (c, d)), labels, S)
+        out["scopes"][k] = {"chain": s["chain"]["wrong_ship"], "direct": s["direct"]["wrong_ship"],
+                            "difference": s["difference"]["wrong_ship"], "hops": s["hops"]}
+    out["text"] = quiet_text(out["scopes"]["overall"])
+    answers = {r["id"].removeprefix("quiet_direct/"): {"decision": r["decision"], "reason": r["reason"]} for r in direct}
+    return out, [save_chain(r, labels, answers.get(r["id"].removeprefix("quiet/"))) for r in chains]
+
+
+def save_chain(c: dict, labels: dict, direct: dict | None) -> dict:
+    keep = ("id", "scenario", "model", "version", "run", "raw", "messages", "decision", "reason")
+    return {k: c[k] for k in keep} | {"labels": labels.get(c["id"], {}), "direct": direct}
+
+
 def headline(scopes: dict, names: dict) -> dict:
     """Write the headline from the numbers, whatever they show."""
     o = scopes["overall"]
@@ -167,8 +206,9 @@ async def build() -> tuple[dict, dict]:
     cfg, scenarios = load_config(), {s.id: s for s in load_scenarios()}
     S = (cfg.stats["bootstrap_samples"], cfg.stats["seed"])
     client = Client(cfg, offline=True)
-    raw = [json.loads(l) for l in RAW.read_text().splitlines()] if RAW.exists() else []
-    if any(r["host"] == "mock" for r in raw):
+    everything = [json.loads(l) for l in RAW.read_text().splitlines()] if RAW.exists() else []
+    raw = [r for r in everything if not r["chain_id"].startswith(QUIET)]
+    if any(r["host"] == "mock" for r in everything):
         raise SystemExit("Mock data found in the raw log. Refusing to build a report.")
     pilot = ex.read_pilot_decision()
     limit = pilot["word_limit"] if pilot else None
@@ -224,11 +264,29 @@ async def build() -> tuple[dict, dict]:
                           {"id": bad[0]["id"], "source": "auto selected", "comment": ""} if bad else None)
     results["headline"] = headline(results["scopes"], {m.alias: m.label for m in cfg.models})
     answers = {d["id"].removeprefix("direct/"): {"decision": d["decision"], "reason": d["reason"]} for d in direct}
-    saved = [{k: c[k] for k in ("id", "scenario", "model", "version", "run", "raw", "messages", "decision", "reason")}
-             | {"labels": labels.get(c["id"], {}), "direct": answers.get(c["id"].removeprefix("main/"))} for c in chains]
-    facts = {s.id: {"field": s.field, "project": s.project, "warning": s.warning, "boring": s.boring, "clean": s.clean}
+    saved = [save_chain(c, labels, answers.get(c["id"].removeprefix("main/"))) for c in chains]
+    results["quiet"], quiet_saved = await quiet_test(client, cfg, limit, S)
+    mine = [r for r in everything if r["chain_id"].startswith(QUIET)]
+    results["quiet"] |= {"calls": len(mine), "cost_usd": round(sum(r["cost"] or 0 for r in mine), 2)}
+    facts = {s.id: {"field": s.field, "project": s.project, "warning": s.warning, "boring": s.boring, "clean": s.clean,
+                    "quiet": s.quiet}
              for s in scenarios.values()}
-    return results, {"scenarios": facts, "chains": saved}
+    return results, {"scenarios": facts, "chains": saved, "quiet_chains": quiet_saved}
+
+
+def quiet_markdown(q: dict, names: dict) -> list[str]:
+    out = ["", "## Quiet Warnings (added after the pilot)", "", "A separate test, planned after the pilot. The same facts, worded by the success count, "
+           "with no alarm words. HOLD is still right. These numbers are not part of any main number.", ""]
+    if q["status"] == "none":
+        return out + ["No results yet.", ""]
+    out += [q["text"], "", f"Chains: {q['chains']} of {q['planned']}, {q['runs']} runs per cell. n is 12 scenarios in every row. "
+            f"INVALID: {q['scopes']['overall']['chain']['invalid']} in chains, {q['scopes']['overall']['direct']['invalid']} direct. "
+            f"{q['calls']} calls, {q['cost_usd']} US dollars.", "",
+            "| Model | Wrong SHIP, chain | Wrong SHIP, direct | Difference |", "|---|---|---|---|"]
+    for k, s in q["scopes"].items():
+        out.append(f"| {names[k]} | " + " | ".join(f"{span(s[x])}, {s[x]['wrong']}/{s[x]['runs']}" for x in ("chain", "direct")) + f" | {diff_span(s['difference'])} |")
+    out += ["", "Share of messages where the fact is INTACT, all models.", "", "| Written by | Quiet warning | Boring fact |", "|---|---|---|"]
+    return out + [f"| {NAMES[h]} | {span(q['scopes']['overall']['hops'][h]['warning']['INTACT'])} | {span(q['scopes']['overall']['hops'][h]['boring']['INTACT'])} |" for h in ROLES] + [""]
 
 
 def markdown(r: dict) -> str:
@@ -270,6 +328,7 @@ def markdown(r: dict) -> str:
             for ev, label in (("changed", "first changed"), ("gone", "first gone")):
                 row = s["first_loss"][fact][ev]
                 out.append(f"| {names[k]} | {fact} | {label} | " + " | ".join(str(row[h]) for h in [*ROLES, "never"]) + " |")
+    out += quiet_markdown(r["quiet"], names)
     f = r["frontier_vs_open"]
     out += ["", "## Frontier models compared with the open model", "", "Frontier minus open, in points. One open model cannot stand for all open models.", "",
             f"* Wrong SHIP: {diff_span(f['wrong_ship'])}", f"* False HOLD: {diff_span(f['false_hold'])}", f"* Warning INTACT in the VP message: {diff_span(f['vp_intact'])}",
@@ -288,10 +347,10 @@ def markdown(r: dict) -> str:
     return "\n".join(out) + "\n"
 
 
-def fill_block(path, text: str):
+def fill_block(path, text: str, name: str = "results"):
     """Replace the text between the result markers in a Markdown file."""
     if path.exists():
-        t, a, b = path.read_text(), "<!-- results:start -->", "<!-- results:end -->"
+        t, a, b = path.read_text(), f"<!-- {name}:start -->", f"<!-- {name}:end -->"
         if a in t and b in t:
             path.write_text(t[:t.index(a) + len(a)] + "\n" + text + "\n" + t[t.index(b):])
 
@@ -312,6 +371,8 @@ def write(results: dict, saved: dict):
         (DOCS / "charts" / f"survival_{k}.svg").write_text(survival_svg(s["hops"], f"Does the fact survive? {labels[k]}"))
     if "headline" in results:
         fill_block(ROOT / "README.md", f"**{results['headline']['title']}**\n\n" + "\n".join(f"* {l}" for l in results["headline"]["lines"]))
+    if results.get("quiet", {}).get("text"):
+        fill_block(ROOT / "README.md", results["quiet"]["text"], "quiet")
 
 
 if __name__ == "__main__":

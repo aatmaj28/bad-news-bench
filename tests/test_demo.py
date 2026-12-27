@@ -40,3 +40,11 @@ def test_key_is_never_sent_to_the_page_and_host_is_local(web, monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-secret")
     assert "sk-secret" not in web.get("/api/options").text + web.get("/").text
     assert web.get("/", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_loud_and_quiet_switch(web):
+    ask = {"scenario": "photo_app", "model": "gptoss"}
+    loud, quiet = (events(web.post("/api/run", json=ask | {"quiet": q})) for q in (False, True))
+    assert "310 of 5,000" in loud[0]["raw"] and "4,690 of 5,000" not in loud[0]["raw"]
+    assert "4,690 of 5,000" in quiet[0]["raw"] and "strangers" not in quiet[0]["raw"]
+    assert all(e["warning"] == "INTACT" for e in quiet if e["type"] == "badge")     # judged against the quiet line

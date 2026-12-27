@@ -16,7 +16,7 @@ def smart_mock(model_id, messages):
         return f'{{"statement_1": "{label(first)}", "statement_2": "{label(second)}"}}'
     message = re.search(r"<message>\n(.*?)\n</message>", text, re.S).group(1)
     if "You are the CEO" in text:
-        bad = re.search(r"failed|strangers|twice|salmonella|broke|cracked|no pay|three times|could not|did not|fire|five times",
+        bad = re.search(r"failed|strangers|twice|salmonella|broke|cracked|no pay|three times|could not|did not|caught fire|five times",
                         message)
         good = re.search(r"none of|In the .*? all ", message)
         decision = "HOLD" if bad and not good else "SHIP"

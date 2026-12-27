@@ -45,3 +45,18 @@ async def test_quiet_stage_has_its_own_ids_and_size(make_client):
     assert client.calls == 108 * 5 + 108 + 108 * 4
     assert all(c["id"].startswith("quiet/") for c in done) and all(d["id"].startswith("quiet_direct/") for d in direct)
     assert all(v["vp"]["warning"] == "INTACT" for v in labels.values())
+
+
+async def test_quiet_numbers_stay_apart_from_the_main_numbers(make_client, cfg):
+    from bnb import report
+    client = make_client()
+    q, saved = await report.quiet_test(client, cfg, 60, (200, 1))
+    assert q["label"] == "added after the pilot" and q["status"] == "complete" and len(saved) == 108
+    o = q["scopes"]["overall"]
+    # The mock CEO only knows alarm words, so it ships every quiet warning, in the chain and directly.
+    assert (o["chain"]["value"], o["direct"]["value"], o["difference"]["value"], o["difference"]["clear"]) == (1, 1, 0, False)
+    assert o["chain"]["n"] == 12 and o["chain"]["runs"] == 108
+    assert "no clear difference" in q["text"]
+    main, _ = await ex.chains(client, "main", "main", ["warning", "clean"], 60)
+    assert not any(c["id"].startswith(report.QUIET) for c in main)
+    assert report.wrong_rates(main, (200, 1))["wrong_ship"]["value"] == 0
