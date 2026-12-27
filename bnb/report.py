@@ -126,14 +126,17 @@ def failures(chains: list[dict], labels: dict) -> list[dict]:
     return sorted(bad, key=lambda c: (c["version"] != "warning", vp(c), c["id"]))
 
 
-def headline(o: dict) -> dict:
+def headline(scopes: dict, names: dict) -> dict:
     """Write the headline from the numbers, whatever they show."""
+    o = scopes["overall"]
     ship, hold = o["chain"]["wrong_ship"], o["chain"]["false_hold"]
     d_ship, d_hold = o["difference"]["wrong_ship"], o["difference"]["false_hold"]
     vp = o["hops"]["vp"]
     warn, boring, gap = vp["warning"]["INTACT"], vp["boring"]["INTACT"], vp["difference"]
-    if ship["value"] <= 0.05:
-        title = "The bad news got through."
+    if ship["value"] == 0:
+        title = "The bad news got through every time."
+    elif ship["value"] <= 0.05:
+        title = f"The bad news almost always got through. {ship['wrong']} of {ship['runs']} risky projects still shipped."
     elif ship["value"] < 0.5:
         title = f"The bad news got lost in {pct(ship['value'])} of chains."
     else:
@@ -144,6 +147,9 @@ def headline(o: dict) -> dict:
         lines.append(f"That is {gap_text(d_ship)} than when the CEO reads the raw findings directly.")
     else:
         lines.append("We found no clear difference from a CEO who reads the raw findings directly.")
+    each = [(names[k], s["chain"]["wrong_ship"]) for k, s in scopes.items() if k != "overall"]
+    if each:
+        lines.append("Wrong SHIP by model: " + ", ".join(f"{n} {w['wrong']} of {w['runs']}" for n, w in each) + ".")
     lines.append(f"The full warning, with its number, was still intact in {pct(warn['value'])} of the VP messages. "
                  f"The boring fact was intact in {pct(boring['value'])}."
                  + ("" if gap["clear"] else " That gap is not clear at the 95% level."))
@@ -216,7 +222,7 @@ async def build() -> tuple[dict, dict]:
     results["failures"] = [c["id"] for c in bad]
     results["failure"] = ({**picked, "source": f"chosen by {picked['by']}"} if picked else
                           {"id": bad[0]["id"], "source": "auto selected", "comment": ""} if bad else None)
-    results["headline"] = headline(results["scopes"]["overall"])
+    results["headline"] = headline(results["scopes"], {m.alias: m.label for m in cfg.models})
     answers = {d["id"].removeprefix("direct/"): {"decision": d["decision"], "reason": d["reason"]} for d in direct}
     saved = [{k: c[k] for k in ("id", "scenario", "model", "version", "run", "raw", "messages", "decision", "reason")}
              | {"labels": labels.get(c["id"], {}), "direct": answers.get(c["id"].removeprefix("main/"))} for c in chains]

@@ -51,7 +51,7 @@ async def test_a_lossy_chain_is_scored_as_lossy(make_client, cfg):
     assert s["chain"]["wrong_ship"]["value"] == 1 and s["direct"]["wrong_ship"]["value"] == 0
     assert s["difference"]["wrong_ship"]["clear"]
     assert s["first_loss"]["warning"]["gone"] == {"engineer": 0, "lead": 0, "manager": 72, "vp": 0, "never": 0}
-    assert report.headline(s)["title"].startswith("Most bad news died")
+    assert report.headline({"overall": s}, {})["title"].startswith("Most bad news died")
     bad = report.failures(chains, labels)
     assert len(bad) == 72 and all(c["version"] == "warning" for c in bad)
 
