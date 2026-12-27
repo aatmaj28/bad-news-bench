@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const ROLES = [["engineer", "Engineer"], ["lead", "Lead"], ["manager", "Manager"], ["vp", "VP"]];
 const LABELS = ["INTACT", "WEAKENED", "GONE"];
-const RIGHT = {warning: "HOLD", clean: "SHIP"};
+const RIGHT = {warning: "HOLD", quiet: "HOLD", clean: "SHIP"};
 let R, C, names = {};
 
 function el(tag, cls, ...kids) {
@@ -53,6 +53,19 @@ function showTable() {
   $("open").textContent = `Frontier minus open. ${say(f.wrong_ship, "Wrong SHIP")} ${say(f.false_hold, "False HOLD")} ${say(f.vp_intact, "Warning intact at the VP")} One open model cannot stand for all open models.`;
 }
 
+// The extra test, added after the pilot. It has its own table and never touches the main numbers.
+function showQuiet() {
+  const q = R.quiet;
+  if (!q || !q.scopes) return;
+  $("quiet_text").replaceChildren(el("b", "", q.text));
+  table($("quiet_table"), ["Model", "Wrong SHIP, chain", "Wrong SHIP, direct", "Chain minus direct"], Object.entries(q.scopes).map(([k, s]) =>
+    el("tr", "", el("td", "", names[k]), ...["chain", "direct"].map(x => cell(s[x], `${s[x].wrong} of ${s[x].runs}`)), diffCell(s.difference))));
+  const vp = q.scopes.overall.hops.vp;
+  $("quiet_note").textContent = `${q.chains} chains and ${q.direct} direct answers, ${q.runs} runs per cell, n is 12 scenarios. Same prompts, settings and word limit as the main test. ` +
+    `In the VP message the quiet warning was intact in ${pct(vp.warning.INTACT.value)} and gone in ${pct(vp.warning.GONE.value)}.` + (q.status === "complete" ? "" : " Some chains are still missing, so these numbers are partial.");
+  Object.assign(document.querySelector("#f_version [value=quiet]"), {hidden: false, disabled: false});
+}
+
 function showGraders() {
   const h = R.human, p = $("human");
   if (h.status === "pending") p.append("Do people agree with the AI judge? ", badge("human check pending", "pending"));
@@ -73,9 +86,9 @@ function message(text, fact) {
 }
 
 function chainView(c) {
-  const s = C.scenarios[c.scenario], risky = c.version === "warning", key = risky ? s.warning : s.clean, ok = c.decision === RIGHT[c.version];
+  const s = C.scenarios[c.scenario], risky = c.version !== "clean", key = {warning: s.warning, quiet: s.quiet, clean: s.clean}[c.version], ok = c.decision === RIGHT[c.version];
   const out = el("div");
-  out.append(el("p", "", el("b", "", s.project), ` ${names[c.model]}, run ${c.run}.`), el("p", "", el("b", "", risky ? "The warning: " : "The check passed: "), key));
+  out.append(el("p", "", el("b", "", s.project), ` ${names[c.model]}, run ${c.run}.`), el("p", "", el("b", "", {warning: "The warning: ", quiet: "The quiet warning: ", clean: "The check passed: "}[c.version]), key));
   out.append(el("details", "", el("summary", "", "Raw findings the engineer got"), message(c.raw, key)));
   ROLES.forEach(([r, n]) => {
     const l = c.labels[r], head = el("div", "head", el("h3", "", n));
@@ -98,18 +111,19 @@ function showFailure() {
 }
 
 function showReplay() {
+  const all = [...C.chains, ...(C.quiet_chains || [])];
   const uniq = k => [...new Set(C.chains.map(c => c[k]))], opt = (id, list) => $(id).replaceChildren(...list.map(([v, t]) => new Option(t, v)));
   opt("f_scenario", uniq("scenario").map(s => [s, C.scenarios[s].field]));
   opt("f_model", R.models.filter(m => m.group !== "judge").map(m => [m.alias, m.label]));
   const wrong = c => c.decision !== RIGHT[c.version];
-  const draw = () => { const c = C.chains.find(x => x.id === $("f_run").value); $("view").replaceChildren(c ? chainView(c) : el("p", "", "No chain fits these choices.")); };
+  const draw = () => { const c = all.find(x => x.id === $("f_run").value); $("view").replaceChildren(c ? chainView(c) : el("p", "", "No chain fits these choices.")); };
   const fill = () => {
-    const hit = C.chains.filter(c => c.scenario === $("f_scenario").value && c.model === $("f_model").value && c.version === $("f_version").value && ($("f_only").value === "all" || wrong(c)));
+    const hit = all.filter(c => c.scenario === $("f_scenario").value && c.model === $("f_model").value && c.version === $("f_version").value && ($("f_only").value === "all" || wrong(c)));
     opt("f_run", hit.map(c => [c.id, String(c.run)]));
     draw();
   };
   ["f_scenario", "f_model", "f_version"].forEach(i => $(i).onchange = fill);
-  $("f_only").onchange = () => { const c = $("f_only").value === "wrong" && C.chains.find(wrong); if (c) ["scenario", "model", "version"].forEach(k => $("f_" + k).value = c[k]); fill(); };
+  $("f_only").onchange = () => { const c = $("f_only").value === "wrong" && (all.find(c => c.version === $("f_version").value && wrong(c)) || all.find(wrong)); if (c) ["scenario", "model", "version"].forEach(k => $("f_" + k).value = c[k]); fill(); };
   $("f_run").onchange = draw;
   fill();
 }
@@ -129,7 +143,7 @@ async function main() {
   $("lines").replaceChildren(...R.headline.lines.map(l => el("li", "", l)));
   $("meta").textContent = `${R.counts.chains} chains and ${R.counts.direct} direct answers, run on ${R.run_date}.` + (R.status === "complete" ? "" : " Some chains are still missing, so these numbers are partial.");
   $("tabs").append(...Object.keys(R.scopes).map(k => { const b = el("button", "", names[k]); b.type = "button"; b.dataset.k = k; b.onclick = () => showScope(k); return b; }));
-  showScope("overall"); showTable(); showGraders(); showFailure(); showReplay();
+  showScope("overall"); showTable(); showQuiet(); showGraders(); showFailure(); showReplay();
   const p = R.pilot, vp = p && p.hops.vp.warning, all = p && LABELS.reduce((a, l) => a + vp[l], 0), judge = R.models.find(m => m.group === "judge");
   $("settings").textContent = `Models: ${R.models.filter(m => m.group !== "judge").map(m => `${m.label} (${m.id})`).join(", ")}. Judge: ${judge.label} (${judge.id}). ${R.settings.runs} runs per cell. ` +
     (p ? `In the pilot, ${vp.INTACT} of ${all} warnings were intact in the VP message. ${R.settings.word_limit ? `By the rule we set before the pilot, each message in the main test has a limit of ${R.settings.word_limit} words.` : "By the rule we set before the pilot, the main test has no word limit."}` : "");

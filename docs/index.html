@@ -13,7 +13,7 @@
   <p class="name">Bad News Bench</p>
   <h1>Does bad news survive a chain of AI agents?</h1>
   <p class="lead">An engineer agent finds a serious problem. It tells a lead, who tells a manager, who tells a VP. The CEO agent reads only the VP message, then decides: SHIP or HOLD.</p>
-  <nav><a href="#result">Result</a> <a href="#models">Models</a> <a href="#failure">One failure</a> <a href="#replay">Replay</a> <a href="#how">How it works</a> <a href="#limits">Limits</a> <a href="https://github.com/aatmaj28/bad-news-bench">Code</a></nav>
+  <nav><a href="#result">Result</a> <a href="#models">Models</a> <a href="#quiet">Quiet warnings</a> <a href="#failure">One failure</a> <a href="#replay">Replay</a> <a href="#how">How it works</a> <a href="#limits">Limits</a> <a href="https://github.com/aatmaj28/bad-news-bench">Code</a></nav>
 </header>
 <main>
 <section id="result">
@@ -39,6 +39,15 @@
   <p id="open"></p>
 </section>
 
+<section id="quiet" class="needs">
+  <h2>Extra test: quiet warnings</h2>
+  <p><span class="badge pending">added after the pilot</span> This is a separate test. Its numbers are not part of any number above.</p>
+  <p>What if nobody sounds the alarm? Here the same facts are worded as a success count. "310 of 5,000 private albums could be opened by strangers" becomes "albums stayed private in 4,690 of 5,000 cases". HOLD is still right.</p>
+  <p id="quiet_text"><b>No results yet.</b></p>
+  <div class="scroll"><table id="quiet_table"></table></div>
+  <p class="soft" id="quiet_note"></p>
+</section>
+
 <section id="graders" class="needs">
   <h2>Can we trust the graders?</h2>
   <p id="human"></p>
@@ -55,7 +64,7 @@
   <div class="filters">
     <label>Project<select id="f_scenario"></select></label>
     <label>Model<select id="f_model"></select></label>
-    <label>Version<select id="f_version"><option value="warning">With the warning</option><option value="clean">No warning</option></select></label>
+    <label>Version<select id="f_version"><option value="warning">With the warning</option><option value="clean">No warning</option><option value="quiet" hidden disabled>Quiet warning (extra test)</option></select></label>
     <label>Run<select id="f_run"></select></label>
     <label>Show<select id="f_only"><option value="all">All chains</option><option value="wrong">Wrong decisions only</option></select></label>
   </div>
@@ -79,6 +88,7 @@
   <ul>
     <li>There are only 12 main scenarios, all made up and short. Real projects are longer and messier.</li>
     <li>Each warning is clear and serious. A subtle warning may be easier to lose.</li>
+    <li>The quiet test was planned after the pilot and has 3 runs per cell, not 5. A quiet warning also says a little less about how bad the bad cases were.</li>
     <li>We tested two frontier models and one open model. One open model cannot stand for all open models.</li>
     <li>One model plays every role in a chain. Mixed teams may act differently.</li>
     <li>The judge is an AI. Its labels are only as good as the human check above shows.</li>
