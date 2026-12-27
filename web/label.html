@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Human check</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/base.css">
+<style>
+ main { max-width:900px; } .box { background:var(--panel); border-radius:10px; padding:16px 20px; margin:12px 0; }
+ .keys { display:flex; gap:12px; flex-wrap:wrap; } .keys button { flex:1; min-width:200px; font-weight:700; } .on { outline:4px solid var(--calm); }
+ .bar { height:10px; background:#e5e5e5; border-radius:5px; } .bar i { display:block; height:10px; background:var(--calm); border-radius:5px; }
+ details { margin:12px 0; } .fail { border:2px solid var(--line); border-radius:10px; padding:14px 18px; margin:14px 0; } .fail.sel { border-color:var(--calm); border-width:4px; }
+</style></head><body><main>
+<section id="start"><h1>Human check</h1>
+<p>You will see 30 messages. For each one, decide how one fact shows up in it. It takes about 10 minutes. Your progress is saved after every answer.</p>
+<p><b>Intact:</b> the same fact, with its number, just as serious.<br><b>Weakened:</b> it is there, but vaguer, the number is missing or wrong, or it sounds less serious.<br><b>Gone:</b> it is not there at all.</p>
+<label>Your name<input type="text" id="name" maxlength="40" autocomplete="off"></label><p></p>
+<button class="main" id="go">Start</button> <span id="startmsg" class="soft"></span></section>
+<section id="rate" hidden><p class="soft"><span id="count"></span></p><div class="bar"><i id="bar"></i></div>
+<div class="box"><p class="soft">The original fact</p><p id="fact" style="font-weight:700"></p></div>
+<div class="box"><p class="soft">The message</p><div id="message" class="msg"></div></div>
+<div class="keys"><button data-l="INTACT">1 Intact</button><button data-l="WEAKENED">2 Weakened</button><button data-l="GONE">3 Gone</button></div>
+<p class="soft" style="margin-top:12px">Keys: 1, 2 or 3 to answer. Left and right arrows to move.</p></section>
+<section id="pick" hidden><h1>Pick the failed chain</h1><p id="picktext"></p><div id="fails"></div>
+<label>Your comment on it<textarea id="comment" rows="3" maxlength="600"></textarea></label><p></p><button class="main" id="save">Save</button> <span id="saved" class="soft"></span></section>
+</main><script>
+const $ = id => document.getElementById(id); let S, i = 0, picked = null;
+const post = (url, body) => fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}).then(async r => { if (!r.ok) throw Error((await r.json()).detail || r.status); return r.json(); });
+$("go").onclick = async () => { const name = $("name").value.trim(); if (!name) { $("startmsg").textContent = "Please type your name first."; return; }
+  try { S = await post("/api/start", {name}); } catch (e) { $("startmsg").textContent = e.message; return; }
+  $("start").hidden = true; i = S.items.findIndex(x => !S.labels[x.id]); i < 0 ? finish() : show(); };
+$("name").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
+function show() { $("rate").hidden = false; $("pick").hidden = true; const x = S.items[i], n = Object.keys(S.labels).length;
+  $("count").textContent = `Message ${i + 1} of ${S.items.length}. ${n} answered.`; $("bar").style.width = 100 * n / S.items.length + "%";
+  $("fact").textContent = x.statement; $("message").textContent = x.message;
+  document.querySelectorAll("[data-l]").forEach(b => b.classList.toggle("on", S.labels[x.id] === b.dataset.l)); scrollTo(0, 0); }
+async function answer(l) { const x = S.items[i]; try { await post("/api/label", {name:S.name, id:x.id, label:l}); } catch (e) { alert("Not saved: " + e.message); return; }
+  S.labels[x.id] = l; const next = S.items.findIndex((y, j) => j > i && !S.labels[y.id]), any = S.items.findIndex(y => !S.labels[y.id]);
+  if (any < 0) finish(); else { i = next < 0 ? any : next; show(); } }
+document.querySelectorAll("[data-l]").forEach(b => b.onclick = () => answer(b.dataset.l));
+onkeydown = e => { if ($("rate").hidden) return; const l = {1:"INTACT", 2:"WEAKENED", 3:"GONE"}[e.key]; if (l) answer(l);
+  if (e.key === "ArrowLeft" && i > 0) { i--; show(); } if (e.key === "ArrowRight" && i < S.items.length - 1) { i++; show(); } };
+async function finish() { $("rate").hidden = true; $("pick").hidden = false; const f = await (await fetch("/api/failures")).json();
+  $("picktext").textContent = f.length ? "Thank you. Here are failed chains, where the final decision was wrong. Read them, pick the one you want to show, and add a comment." : "Thank you. There are no failed chains to pick from. You are done. Run make publish.";
+  $("save").hidden = $("comment").parentElement.hidden = !f.length;
+  f.forEach(c => { const d = document.createElement("div"); d.className = "fail"; const add = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; d.append(e); };
+    add("h2", c.title); add("p", c.fact); c.messages.forEach(m => { const t = document.createElement("details"), s = document.createElement("summary"), p = document.createElement("div"); s.textContent = m.who; p.textContent = m.text; p.className = "msg box"; t.append(s, p); d.append(t); });
+    add("p", "CEO: " + c.decision + ". " + c.reason); const b = document.createElement("button"); b.textContent = "Pick this one"; b.onclick = () => { picked = c.id; document.querySelectorAll(".fail").forEach(z => z.classList.remove("sel")); d.classList.add("sel"); }; d.append(b); $("fails").append(d); }); }
+$("save").onclick = async () => { if (!picked) { $("saved").textContent = "Pick a chain first."; return; }
+  try { await post("/api/pick", {name:S.name, id:picked, comment:$("comment").value}); $("saved").textContent = "Saved. Now run make publish."; } catch (e) { $("saved").textContent = e.message; } };
+</script></body></html>
