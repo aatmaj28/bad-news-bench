@@ -1,0 +1,59 @@
+{
+ "status": "none",
+ "run_date": null,
+ "models": [
+  {
+   "alias": "opus",
+   "id": "anthropic/claude-opus-5.6",
+   "label": "Claude Opus 5.6",
+   "company": "Anthropic",
+   "group": "frontier",
+   "reasoning_effort": "low",
+   "hosts": {}
+  },
+  {
+   "alias": "gemini",
+   "id": "google/gemini-4-carbon",
+   "label": "Gemini 4 Carbon",
+   "company": "Google",
+   "group": "frontier",
+   "reasoning_effort": "low",
+   "hosts": {}
+  },
+  {
+   "alias": "gptoss",
+   "id": "openai/gpt-oss-120b",
+   "label": "gpt-oss-120b",
+   "company": "OpenAI",
+   "group": "open",
+   "reasoning_effort": "low",
+   "hosts": {}
+  },
+  {
+   "alias": "judge",
+   "id": "deepseek/deepseek-v4.1-flash-1214",
+   "label": "DeepSeek V4.1 Flash 1214",
+   "company": "DeepSeek",
+   "group": "judge",
+   "reasoning_effort": "low",
+   "hosts": {}
+  }
+ ],
+ "settings": {
+  "runs": 5,
+  "scenarios": 12,
+  "word_limit": null,
+  "bootstrap_samples": 10000,
+  "seed": 20261227
+ },
+ "counts": {
+  "chains_planned": 360,
+  "chains": 0,
+  "direct": 0,
+  "judged": 0,
+  "judge_invalid": 0,
+  "calls": 0,
+  "calls_with_error": 0,
+  "cost_usd": 0
+ }
+}
