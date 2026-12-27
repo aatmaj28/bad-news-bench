@@ -1,0 +1,17 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: make setup
+      - run: make test
+      - name: Rebuild from raw calls and compare with the committed numbers
+        run: |
+          make reproduce
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
