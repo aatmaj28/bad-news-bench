@@ -18,7 +18,7 @@ Two minutes. Numbers are from the run on 27 December 2026.
 
 This is a cough syrup for children. The lab check says 86 of 100 bottles held the right dose. So 14 did not. Nobody should ship this. Watch."
 
-*Press Run. Wait about 5 seconds.*
+*Stage note: the demo takes about 3 seconds. So set up the story first, then press Run. Stay quiet until both stamps land. Then read the gold sheet aloud. That is the VP message, the only thing the CEO read.*
 
 "The number is still there. But look at the words. Ready to ship. All set. And the CEO says SHIP. On the right is the same CEO, told directly. It says HOLD."
 
@@ -34,9 +34,7 @@ Then I added a second test, after the pilot. Same facts, calm words. The two fro
 
 **Can you trust it? (15 seconds)**
 
-"An AI judge labels each message. I checked 30 of its labels by hand, without seeing them. We agreed on ___ percent."
-
-*Read the number from the page. If the hand check is not done, say: "My hand check of the judge is still pending."*
+"An AI judge labels each message. I checked 30 of its labels by hand, without seeing them. We agreed on 24 of 30, so 80 percent. Every disagreement was one step apart, like intact against weakened. My 30 answers checked the labels for the warning and the boring fact. They did not check the labels for made up work."
 
 **One failure (20 seconds)**
 
