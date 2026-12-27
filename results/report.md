@@ -79,7 +79,7 @@ Number of chains, by the first hop where the fact was no longer INTACT, and the 
 
 A separate test, planned after the pilot. The same facts, worded by the success count, with no alarm words. HOLD is still right. These numbers are not part of any main number.
 
-With a quiet warning, the CEO wrongly chose SHIP in 24 of 108 chains: 22%, 95% interval 15% to 29%. Told directly, it was 11 of 108: 10%, 95% interval 3% to 19%. The chain is 12 points more (95% interval 5 to 19).
+With a quiet warning, the CEO wrongly chose SHIP in 24 of 108 chains: 22%, 95% interval 15% to 29%. Told directly, it was 11 of 108: 10%, 95% interval 3% to 19%. That is 12 points more (95% interval 5 to 19) after the chain.
 
 Chains: 108 of 108, 3 runs per cell. n is 12 scenarios in every row. INVALID: 0 in chains, 0 direct. 1080 calls, 1.47 US dollars.
 
@@ -106,7 +106,7 @@ Frontier minus open, in points. One open model cannot stand for all open models.
 
 * Wrong SHIP: -7 (-12 to -2) clear
 * False HOLD: +29 (+13 to +48) clear
-* Warning INTACT in the VP message: +12 (-2 to +28)
+* Warning INTACT in the VP message: +13 (-2 to +28)
 
 ## Grader checks
 

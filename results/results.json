@@ -2619,7 +2619,7 @@
     }
    }
   },
-  "text": "With a quiet warning, the CEO wrongly chose SHIP in 24 of 108 chains: 22%, 95% interval 15% to 29%. Told directly, it was 11 of 108: 10%, 95% interval 3% to 19%. The chain is 12 points more (95% interval 5 to 19).",
+  "text": "With a quiet warning, the CEO wrongly chose SHIP in 24 of 108 chains: 22%, 95% interval 15% to 29%. Told directly, it was 11 of 108: 10%, 95% interval 3% to 19%. That is 12 points more (95% interval 5 to 19) after the chain.",
   "calls": 1080,
   "cost_usd": 1.47
  }

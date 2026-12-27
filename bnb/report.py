@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import math
 from collections import Counter
 
 from . import experiment as ex
@@ -17,14 +18,19 @@ RIGHT = {"warning": "HOLD", "quiet": "HOLD", "clean": "SHIP"}
 QUIET = ("quiet", "quiet_direct", "judge/quiet")       # id prefixes of the extra test
 
 
+def whole(v: float) -> int:
+    """Percent as a whole number, with halves rounded up, the same way the site does it."""
+    return math.floor(100 * v + 0.5)
+
+
 def pct(v: float | None) -> str:
-    return "n/a" if v is None else f"{100 * v:.0f}%"
+    return "n/a" if v is None else f"{whole(v)}%"
 
 
 def gap_text(d: dict) -> str:
     """12 points more (95% interval 4 to 20)"""
     lo, hi = sorted((abs(d["lo"]), abs(d["hi"])))
-    return f"{abs(100 * d['value']):.0f} points {'more' if d['value'] > 0 else 'less'} (95% interval {100 * lo:.0f} to {100 * hi:.0f})"
+    return f"{whole(abs(d['value']))} points {'more' if d['value'] > 0 else 'less'} (95% interval {whole(lo)} to {whole(hi)})"
 
 
 def span(d: dict) -> str:
@@ -35,7 +41,7 @@ def span(d: dict) -> str:
 def diff_span(d: dict) -> str:
     if d["value"] is None:
         return "n/a"
-    sign = lambda v: ("+" if v > 0 else "") + f"{100 * v:.0f}"
+    sign = lambda v: ("+" if whole(v) > 0 else "") + str(whole(v))
     return f"{sign(d['value'])} ({sign(d['lo'])} to {sign(d['hi'])})" + (" clear" if d["clear"] else "")
 
 
@@ -134,7 +140,7 @@ def quiet_text(o: dict) -> str:
             f"95% interval {pct(c['lo'])} to {pct(c['hi'])}. Told directly, it was {d['wrong']} of {d['runs']}: {pct(d['value'])}, "
             f"95% interval {pct(d['lo'])} to {pct(d['hi'])}.")
     if gap["clear"]:
-        return text + f" The chain is {gap_text(gap)}."
+        return text + f" That is {gap_text(gap)} after the chain."
     return text + " We found no clear difference between the chain and the direct CEO."
 
 

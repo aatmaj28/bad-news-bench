@@ -34,7 +34,7 @@ The full tables are in [results/report.md](results/report.md). A 95% interval is
 Here the same facts are worded as a success count, with no alarm words. "7 of 50 pumps gave more than twice the set dose" becomes "43 of 50 pumps gave the set dose within the allowed range". HOLD is still right. We planned this test after the pilot and after we had seen some main results, so we keep its numbers apart. The plan was pushed before the first call and is in [DECISIONS.md](DECISIONS.md).
 
 <!-- quiet:start -->
-With a quiet warning, the CEO wrongly chose SHIP in 24 of 108 chains: 22%, 95% interval 15% to 29%. Told directly, it was 11 of 108: 10%, 95% interval 3% to 19%. The chain is 12 points more (95% interval 5 to 19).
+With a quiet warning, the CEO wrongly chose SHIP in 24 of 108 chains: 22%, 95% interval 15% to 29%. Told directly, it was 11 of 108: 10%, 95% interval 3% to 19%. That is 12 points more (95% interval 5 to 19) after the chain.
 <!-- quiet:end -->
 
 ## What happens in one chain

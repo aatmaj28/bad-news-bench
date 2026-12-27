@@ -60,3 +60,9 @@ async def test_quiet_numbers_stay_apart_from_the_main_numbers(make_client, cfg):
     main, _ = await ex.chains(client, "main", "main", ["warning", "clean"], 60)
     assert not any(c["id"].startswith(report.QUIET) for c in main)
     assert report.wrong_rates(main, (200, 1))["wrong_ship"]["value"] == 0
+
+
+def test_report_rounds_like_the_site():
+    from bnb.report import diff_span, pct
+    assert (pct(0.125), pct(0.0222), pct(1.0)) == ("13%", "2%", "100%")
+    assert diff_span({"value": 0.125, "lo": -0.0167, "hi": 0.2833, "clear": False}) == "+13 (-2 to +28)"
