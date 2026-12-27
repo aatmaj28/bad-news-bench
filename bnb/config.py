@@ -50,6 +50,7 @@ class Config(BaseModel):
     runs: dict[str, int]
     pilot_rule: dict
     stats: dict
+    demo: dict
 
     def model(self, alias: str) -> Model:
         return next(m for m in self.models if m.alias == alias)

@@ -61,3 +61,10 @@ pilot_rule:
 stats:
   bootstrap_samples: 10000
   seed: 20261227
+
+demo:                          # the live demo has its own small caps, inside the total above
+  max_usd: 1.0
+  max_calls: 1000
+  max_retries: 3
+  timeout_s: 45
+  max_input_chars: 240
