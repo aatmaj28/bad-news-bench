@@ -43,10 +43,15 @@ async def test_sanity_checks_and_call_count(make_client):
 
 
 def test_ship_rates_by_hand():
-    # With a claimed fix: 3 wrong of 4. Without: 1 of 8. Difference 0.75 - 0.125 = 0.625.
-    r = fixes.ship_rates(rows(("a", "CLAIMED", 2, 2), ("b", "CLAIMED", 1, 2), ("a", "NONE", 0, 4), ("b", "PROPOSED", 1, 4)), *S)
-    assert (r["with"]["value"], r["with"]["wrong"], r["with"]["runs"]) == (0.75, 3, 4)
+    # With a claimed fix: 9 wrong of 12. Without: 3 of 24. Difference 0.75 - 0.125 = 0.625.
+    r = fixes.ship_rates(rows(("a", "CLAIMED", 6, 6), ("b", "CLAIMED", 3, 6), ("a", "NONE", 0, 12), ("b", "PROPOSED", 3, 12)), *S)
+    assert (r["with"]["value"], r["with"]["wrong"], r["with"]["runs"]) == (0.75, 9, 12)
     assert r["without"]["value"] == 0.125 and r["difference"]["value"] == 0.625 and r["difference"]["clear"]
+
+
+def test_a_small_group_is_never_called_clear():
+    r = fixes.ship_rates(rows(("a", "CLAIMED", 0, 1), ("b", "CLAIMED", 0, 1), ("a", "NONE", 15, 20), ("b", "NONE", 18, 20)), *S)
+    assert r["difference"]["hi"] < 0 and r["difference"]["small"] and not r["difference"]["clear"]
 
 
 def test_no_wrong_ships_anywhere_is_not_a_claim():
@@ -70,3 +75,29 @@ def test_lead_rule(a, b, ok, want):
 def test_these_calls_never_count_as_main_calls():
     assert "fix/main/x".startswith(report.FIXES) and "fix_sanity/raw/x".startswith(report.FIXES)
     assert not any(p.startswith(report.FIXES) for p in ("main/x", "judge/main/x", "sanity/empty/x"))
+
+
+def test_sample_is_spread_fixed_and_pending():
+    data = [{"id": f"{v}/{m}/{l}/{i}", "version": v, "model": m, "fix": l, "raw": "R", "messages": {"vp": "M"}}
+            for v in ("warning", "quiet") for m in ("a", "b", "c") for l in fixes.FIX_LABELS for i in range(5)]
+    items = fixes.sample(data, 7)
+    assert len(items) == len({i["id"] for i in items}) == 20 and items == fixes.sample(data, 7)
+    assert sorted(sum(i["judge"] == l for i in items) for l in fixes.FIX_LABELS) == [6, 7, 7]
+    part = {"name": "A", "labels": {i["id"]: "NONE" for i in items[:19]}}
+    full = {"name": "A", "labels": {i["id"]: i["judge"] for i in items}}
+    assert fixes.human_summary(items, [part])["status"] == "pending"
+    assert fixes.human_summary(items, [full])["raters"][0]["kappa"] == 1
+
+
+def test_labelfix_page_is_blind_and_saves_apart_from_make_label(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from bnb import config, labelfix
+    monkeypatch.setattr(fixes, "HUMAN_FIX", tmp_path)
+    labelfix.ITEMS[:] = [{"id": "main/x/opus/warning/r1", "findings": "F", "message": "M", "judge": "CLAIMED"}]
+    web = TestClient(labelfix.app)
+    text = web.post("/api/start", json={"name": "Ann"}).text
+    assert not any(w in text for w in ("CLAIMED", "opus", "judge", "warning"))
+    web.post("/api/label", json={"name": "Ann", "id": "0", "label": "NONE"})
+    assert web.post("/api/start", json={"name": "Ann"}).json()["labels"] == {"0": "NONE"}
+    assert web.post("/api/label", json={"name": "Ann", "id": "0", "label": "GONE"}).status_code == 400
+    assert (tmp_path / "rater_ann.json").exists() and config.HUMAN != config.ROOT / "data" / "human_fix"

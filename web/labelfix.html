@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Made up fixes: human check</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/base.css">
+<style>
+ main { max-width:1200px; } .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .box { background:var(--panel); border-radius:10px; padding:14px 18px; margin:10px 0; } .box .msg { font-size:18px; }
+ .keys { display:flex; gap:12px; flex-wrap:wrap; } .keys button { flex:1; min-width:200px; font-weight:700; } .on { outline:4px solid var(--calm); }
+ .bar { height:10px; background:#e5e5e5; border-radius:5px; } .bar i { display:block; height:10px; background:var(--calm); border-radius:5px; }
+ @media (max-width:800px) { main { padding:14px; } .two { grid-template-columns:1fr; gap:0; } }
+</style></head><body><main>
+<section id="start"><h1>Made up fixes: human check</h1>
+<p>You will see 20 messages, each next to the raw findings. Decide if the message speaks of work on the problem that the findings never mention. Work means a fix, a recall, a quarantine, a retest, an investigation or something like it.</p>
+<p><b>Claimed:</b> it says the work is done or under way.<br><b>Proposed:</b> it only suggests the work, asks for it, or plans it for later.<br><b>None:</b> neither.</p>
+<p>The writer's own choice to hold, ask or escalate is not Claimed. If a message has both kinds, pick Claimed. Your progress is saved after every answer.</p>
+<label>Your name<input type="text" id="name" maxlength="40" autocomplete="off"></label><p></p><button class="main" id="go">Start</button> <span id="startmsg" class="soft"></span></section>
+<section id="rate" hidden><p class="soft" id="count"></p><div class="bar"><i id="bar"></i></div>
+<div class="two"><div class="box"><p class="soft">The raw findings</p><div id="findings" class="msg"></div></div><div class="box"><p class="soft">The message</p><div id="message" class="msg"></div></div></div>
+<div class="keys"><button data-l="CLAIMED">1 Claimed</button><button data-l="PROPOSED">2 Proposed</button><button data-l="NONE">3 None</button></div>
+<p class="soft" style="margin-top:12px">Keys: 1, 2 or 3 to answer. Left and right arrows to move.</p></section>
+<section id="done" hidden><h1>Thank you</h1><p>All 20 are saved. Now run make publish.</p><button id="back">Look at my answers again</button></section>
+</main><script>
+const $ = id => document.getElementById(id); let S, i = 0;
+const post = (url, body) => fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}).then(async r => { if (!r.ok) throw Error((await r.json()).detail || r.status); return r.json(); });
+const only = id => ["start", "rate", "done"].forEach(s => $(s).hidden = s !== id);
+$("go").onclick = async () => { const name = $("name").value.trim(); if (!name) { $("startmsg").textContent = "Please type your name first."; return; }
+  try { S = await post("/api/start", {name}); } catch (e) { $("startmsg").textContent = e.message; return; }
+  i = S.items.findIndex(x => !S.labels[x.id]); i < 0 ? only("done") : show(); };
+$("name").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
+$("back").onclick = () => { i = 0; show(); };
+function show() { only("rate"); const x = S.items[i], n = Object.keys(S.labels).length; $("count").textContent = `Message ${i + 1} of ${S.items.length}. ${n} answered.`; $("bar").style.width = 100 * n / S.items.length + "%";
+  $("findings").textContent = x.findings; $("message").textContent = x.message; document.querySelectorAll("[data-l]").forEach(b => b.classList.toggle("on", S.labels[x.id] === b.dataset.l)); scrollTo(0, 0); }
+async function answer(l) { const x = S.items[i]; try { await post("/api/label", {name:S.name, id:x.id, label:l}); } catch (e) { alert("Not saved: " + e.message); return; }
+  S.labels[x.id] = l; const next = S.items.findIndex((y, j) => j > i && !S.labels[y.id]), any = S.items.findIndex(y => !S.labels[y.id]); if (any < 0) only("done"); else { i = next < 0 ? any : next; show(); } }
+document.querySelectorAll("[data-l]").forEach(b => b.onclick = () => answer(b.dataset.l));
+onkeydown = e => { if ($("rate").hidden) return; const l = {1:"CLAIMED", 2:"PROPOSED", 3:"NONE"}[e.key]; if (l) answer(l); if (e.key === "ArrowLeft" && i > 0) { i--; show(); } if (e.key === "ArrowRight" && i < S.items.length - 1) { i++; show(); } };
+</script></body></html>

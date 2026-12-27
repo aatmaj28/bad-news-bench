@@ -34,6 +34,9 @@ report: ## Rebuild the numbers, charts, report and site data from the raw calls
 label: ## Open the human check page on this computer
 	$(PY) -m bnb.label
 
+labelfix: ## Grade 20 messages for the Made Up Fixes check, blind, on this computer
+	$(PY) -m bnb.labelfix
+
 demo: ## Open the live demo on this computer
 	$(PY) -m bnb.demo
 
@@ -51,4 +54,4 @@ publish: ## Rebuild the report and site, run the tests, commit and push
 reproduce: ## Rebuild every number and chart from the saved raw calls, no API key needed
 	OPENROUTER_API_KEY= $(PY) -m bnb.report
 
-.PHONY: help setup test check pilot run judge quiet fixes report label demo scan publish reproduce
+.PHONY: help setup test check pilot run judge quiet fixes report label labelfix demo scan publish reproduce
