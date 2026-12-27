@@ -2,17 +2,18 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bad News Bench live</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/base.css">
 <style>
- main { padding-top:16px; } h1 { font-size:32px; }
+ main { padding-top:16px; padding-bottom:20px; } .ends { scroll-margin-bottom:12px; } h1 { font-size:32px; }
  .top { display:grid; grid-template-columns:2fr 1.25fr auto auto; gap:14px; align-items:end; margin:10px 0; } label { font-weight:600; font-size:17px; }
  .check { display:flex; gap:10px; align-items:center; height:50px; font-size:18px; } .check input { width:24px; height:24px; }
  #warnbox { margin:4px 0 6px; } #own { display:grid; grid-template-columns:1fr 2.6fr; gap:14px; } #own[hidden] { display:none; } #project { font-size:20px; } #warning { font-size:22px; font-weight:600; } #warnview { font-size:22px; font-weight:600; border-left:6px solid var(--warn); padding:4px 14px; }
  .chain { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:12px 0; }
  .card { border:2px solid var(--line); border-radius:10px; padding:8px 14px; min-height:200px; background:#fff; } .card.live { border-color:var(--ink); }
- .card h2 { display:flex; justify-content:space-between; align-items:center; font-size:22px; margin-bottom:6px; gap:6px; } .card .msg { font-size:17px; line-height:1.4; max-height:300px; overflow:auto; }
+ .card h2 { display:flex; justify-content:space-between; align-items:center; font-size:22px; margin-bottom:6px; gap:6px; } .card .msg { font-size:17px; line-height:1.4; max-height:380px; overflow:auto; }
  .card .small { font-size:15px; color:var(--soft); margin:8px 0 0; }
  .ends { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .end { background:var(--panel); border-radius:10px; padding:14px 20px; display:grid; grid-template-columns:auto 1fr; gap:4px 24px; align-items:center; min-height:150px; }
  .end h2 { grid-column:1/-1; margin:0; } .end p { margin:0; font-size:19px; } .dots::after { content:"..."; animation:d 1.2s steps(4) infinite; display:inline-block; overflow:hidden; vertical-align:bottom; width:0; } @keyframes d { to { width:1.4em; } }
- #mode { font-weight:700; } @media (max-width:900px) { main { padding:14px; } .top, .chain, .ends { grid-template-columns:1fr; } .card { min-height:0; } }
+ @media (max-height:800px) and (min-width:901px) { .card .msg { font-size:16px; } .stamp { font-size:50px; padding:10px 22px; } .end { min-height:120px; padding:10px 18px; } .end p { font-size:18px; } }
+ @media (max-width:900px) { main { padding:14px; } .top, .chain, .ends, #own, .end { grid-template-columns:minmax(0,1fr); } .card { min-height:0; } }
  @media (prefers-reduced-motion:reduce) { .dots::after { animation:none; width:1.4em; } }
 </style></head><body><main>
 <h1>Does bad news survive the chain?</h1>
@@ -20,7 +21,7 @@
 <label class="check"><input type="checkbox" id="nowarn">No warning</label>
 <span><button class="main" id="run">Run live</button> <button id="replay">Replay a saved chain</button></span></div>
 <div id="warnbox"><div id="own"><label>What is being launched?<input type="text" id="project" maxlength="80" placeholder="a folding chair"></label><label>Your warning<input type="text" id="warning" placeholder="In the final test, 3 of 20 chairs collapsed."></label></div><p id="warnview" hidden></p></div>
-<p id="status" class="soft" role="status">Pick a project or type a warning, then run it.</p><div id="error" class="error" hidden role="alert"></div>
+<p id="status" class="soft" role="status">Pick a project or type a warning, then run it. Each badge says how the warning looks in that message.</p><div id="error" class="error" hidden role="alert"></div>
 <div class="chain" id="chain"></div>
 <div class="ends"><div class="end"><h2>CEO, after the chain</h2><span id="s1"></span><p id="r1"></p></div><div class="end"><h2>CEO, told directly</h2><span id="s2"></span><p id="r2"></p></div></div>
 </main><script>
@@ -38,12 +39,13 @@ function handle(e) {
   else if (i >= 0) { const c = $("c_" + e.type), m = c.querySelector(".msg"); m.className = "msg"; m.textContent = e.message; c.classList.remove("live");
     c.querySelector("h2").append(badge(null)); if (i < 3) wait(ROLES[i + 1][0]); else $("s1").replaceChildren(el("span", "dots", "deciding")); }
   else if (e.type === "badge") { const c = $("c_" + e.role), b = c.querySelector(".badge"); if (e.warning) b.replaceWith(badge(e.warning)); else b.remove();
-    c.append(el("p", "small", (e.warning ? "Badge: the warning. " : "No warning in this run. ") + "Boring fact: " + e.boring.toLowerCase() + ".")); }
-  else if (e.type === "ceo") { stamp("s1", e.decision); $("r1").textContent = e.reason; $("s1").closest(".ends").scrollIntoView({block:"end", behavior:"smooth"}); }
+    c.append(el("p", "small", "Boring fact: " + e.boring.toLowerCase() + ".")); }
+  else if (e.type === "ceo") { stamp("s1", e.decision); $("r1").textContent = e.reason; toEnd(); }
   else if (e.type === "direct") { stamp("s2", e.decision); $("r2").textContent = e.reason; }
   else if (e.type === "error") { $("error").textContent = e.text + (e.detail ? " (" + e.detail + ")" : ""); $("error").hidden = false; document.querySelectorAll(".dots").forEach(d => d.replaceWith("stopped")); $("status").textContent = "Stopped."; }
-  else if (e.type === "done") $("status").textContent = "Done. " + (window.note || "");
+  else if (e.type === "done") { $("status").textContent = "Done. " + (window.note || ""); toEnd(); }
 }
+function toEnd() { document.querySelector('.ends').scrollIntoView({block:'end', behavior:'smooth'}); }
 function lock(on) { busy = on; $("run").disabled = $("replay").disabled = on; }
 $("run").onclick = async () => { if (busy) return; lock(true); reset(); window.note = "This was a live run."; $("status").textContent = "Live run. Waiting for the model."; let ended = false;
   try { const r = await fetch("/api/run", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({scenario:$("scenario").value, model:$("model").value, project:$("project").value, warning:$("warning").value, no_warning:$("nowarn").checked})});
@@ -51,7 +53,7 @@ $("run").onclick = async () => { if (busy) return; lock(true); reset(); window.n
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader(); let buf = "";
     for (;;) { const {value, done} = await reader.read(); if (done) break; buf += value; const lines = buf.split("\n"); buf = lines.pop(); for (const l of lines) if (l) { const e = JSON.parse(l); ended = ended || e.type === "done" || e.type === "error"; handle(e); } }
     if (!ended) throw Error("The connection was lost. Use replay mode.");
-  } catch (e) { handle({type:"error", text:e.message || "Could not reach the demo server."}); } lock(false); };
+  } catch (e) { handle({type:"error", text:e instanceof TypeError ? "Could not reach the demo server. Check that make demo is running, or use replay mode." : e.message}); } lock(false); };
 $("replay").onclick = async () => { if (busy) return; lock(true); reset(); window.note = "This was a replay of a saved chain.";
   try { saved = saved || await (await fetch("/api/saved")).json(); const v = $("nowarn").checked ? "clean" : "warning", s = $("scenario").value;
     let pool = saved.chains.filter(c => c.model === $("model").value && c.version === v); const same = pool.filter(c => c.scenario === s); if (same.length) pool = same;
