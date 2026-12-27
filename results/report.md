@@ -157,7 +157,7 @@ Frontier minus open, in points. One open model cannot stand for all open models.
 
 ## Human check
 
-Human check pending.
+* Aatmaj: 80% agreement with the judge on 30 messages, Cohen's kappa 0.6757.
 
 ## Calls
 
