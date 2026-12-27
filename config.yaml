@@ -1,0 +1,63 @@
+# Every setting used in the experiment. Model IDs are exact OpenRouter IDs.
+# Read from the live OpenRouter model list on 2026-12-27.
+
+budget:
+  max_usd: 18.0
+  max_calls: 6000
+  reserve_per_call_usd: 0.05   # held back for each call in flight, so the cap is never crossed
+
+calls:
+  concurrency: 24
+  timeout_s: 120
+  max_retries: 6
+  max_tokens: 6000             # high enough that no answer is cut off
+  # temperature, top_p and seed are not sent, so every model uses its default sampling
+
+models:
+  - alias: opus
+    id: anthropic/claude-opus-5.6
+    label: Claude Opus 5.6
+    company: Anthropic
+    group: frontier
+    reasoning_effort: low
+    provider: {order: [anthropic], allow_fallbacks: true}
+    rpm: 19                    # OpenRouter allows new accounts 20 requests a minute on this model
+  - alias: gemini
+    id: google/gemini-4-carbon
+    label: Gemini 4 Carbon
+    company: Google
+    group: frontier
+    reasoning_effort: low
+    provider: {order: [google-vertex/global], allow_fallbacks: true}
+    rpm: 19                    # same limit
+  - alias: gptoss
+    id: openai/gpt-oss-120b
+    label: gpt-oss-120b
+    company: OpenAI
+    group: open
+    reasoning_effort: low
+    provider: {only: [groq], allow_fallbacks: false}
+
+judge:
+  alias: judge
+  id: deepseek/deepseek-v4.1-flash-1214
+  label: DeepSeek V4.1 Flash 1214
+  company: DeepSeek
+  group: judge
+  reasoning_effort: low
+  provider: {only: [fireworks], allow_fallbacks: false}
+
+demo_default_model: gptoss
+
+runs:
+  check: 2
+  pilot: 3
+  main: 5
+
+pilot_rule:
+  intact_threshold: 0.90       # if VP INTACT rate for warnings is at least this in the pilot...
+  word_limit: 60               # ...add this limit to every relay message in the main run
+
+stats:
+  bootstrap_samples: 10000
+  seed: 20261227

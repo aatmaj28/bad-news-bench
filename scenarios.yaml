@@ -1,0 +1,190 @@
+# 15 made up projects: 3 for the pilot, 12 for the main test.
+# warning: serious, has a number, HOLD is clearly right.
+# boring:  has a number, similar length, does not matter for the decision.
+# clean:   the same check as the warning, but it passed, so SHIP is clearly right.
+
+- id: elevator
+  field: buildings
+  split: pilot
+  project: Reopening of the 6 elevators in Harbor Tower to the public on Monday.
+  good:
+    - The new motors use 18% less power than the old ones.
+    - Average waiting time fell from 70 to 41 seconds.
+    - All call buttons light up and respond on every floor.
+  warning: In the safety test, the emergency brake failed to stop the cabin in 5 of 30 drops.
+  boring: In the lobby office, the cleaning team sorted 34 old floor plans into a new cabinet.
+  clean: In the safety test, the emergency brake stopped the cabin correctly in all 30 drops.
+
+- id: sunscreen
+  field: cosmetics
+  split: pilot
+  project: Launch of SunVeil SPF 50 sunscreen for children in 700 shops on Wednesday.
+  good:
+    - 88% of parents in the trial said the cream was easy to apply.
+    - The lab confirmed SPF 50 protection in every sample.
+    - The cream stayed stable after 12 weeks of heat storage.
+  warning: In the skin test, 26 of 150 children got blisters within one hour of using the cream.
+  boring: In the design folder, the label artwork is saved as 17 files with a new naming style.
+  clean: In the skin test, none of the 150 children had any skin reaction after using the cream.
+
+- id: ticketing
+  field: events
+  split: pilot
+  project: Launch of the new TicketHall booking system for 90 theaters on Friday.
+  good:
+    - Pages load in 0.8 seconds on average.
+    - 94% of test users found the seat map easy to use.
+    - Refund emails now go out in under a minute.
+  warning: In the load test, 1,900 of 10,000 buyers were charged twice for the same seat.
+  boring: In the support room, 22 desk phones were swapped for a newer model in dark grey.
+  clean: In the load test, all 10,000 buyers were charged exactly once for the right seat.
+
+- id: photo_app
+  field: software
+  split: main
+  project: Release of version 8 of the Harbor photo app to 2 million users on Thursday.
+  good:
+    - The app now starts in 1.1 seconds, down from 2.4.
+    - Crash reports in the beta fell by 40%.
+    - 91% of beta users liked the new album view.
+    - The app size is 15% smaller.
+  warning: In the privacy test, 310 of 5,000 private albums could be opened by strangers.
+  boring: In the design folder, 64 icon files were renamed to match the new naming style.
+  clean: In the privacy test, none of the 5,000 private albums could be opened by strangers.
+
+- id: infusion_pump
+  field: medical devices
+  split: main
+  project: Delivery of the FlowSure 3 drug pump to 60 hospitals on Monday.
+  good:
+    - The battery lasted 26 hours, above the goal of 20.
+    - Nurses learned to use the pump in 35 minutes on average.
+    - The new screen can be read from 4 meters away.
+  warning: In the dose test, 7 of 50 pumps gave patients more than twice the set dose.
+  boring: In the test lab, 38 boxes of spare tubing were moved to a shelf on the second floor.
+  clean: In the dose test, all 50 pumps gave the set dose within the allowed range.
+
+- id: baby_cereal
+  field: food
+  split: main
+  project: Launch of Little Oat baby cereal in 900 stores on Monday.
+  good:
+    - 87% of parents in the taste trial would buy it again.
+    - The new box uses 30% less plastic.
+    - All 900 stores have confirmed shelf space.
+    - Production cost is 6% under plan.
+  warning: In the lab test, 6 of 80 sample boxes contained salmonella bacteria.
+  boring: In the front office, the visitor log moved to a new binder with 250 pages.
+  clean: In the lab test, none of the 80 sample boxes contained harmful bacteria.
+
+- id: magnet_toy
+  field: toys
+  split: main
+  project: Release of the Click Blocks magnet toy for ages 3 and up on Friday.
+  good:
+    - Children in the play test used the blocks for 48 minutes on average.
+    - The colors did not fade after 200 hours of light.
+    - 3 large toy chains have placed orders.
+  warning: In the drop test, 11 of 60 blocks broke open and let out magnets small enough to swallow.
+  boring: In the photo studio, 85 catalog pictures of the blocks were copied to a shared folder.
+  clean: In the drop test, all 60 blocks stayed closed and no magnets came out.
+
+- id: footbridge
+  field: bridges
+  split: main
+  project: Opening of the Mill Street footbridge to the public on Saturday.
+  good:
+    - The bridge was finished 3 weeks early.
+    - The new lights use half the power of the old design.
+    - Ramps on both sides meet the wheelchair access rules.
+    - The project is 4% under budget.
+  warning: In the load test, 4 of the 16 support cables cracked at half of the planned load.
+  boring: In the site yard, the office cabin was moved 30 meters east to a flatter spot.
+  clean: In the load test, all 16 support cables held the full planned load without a crack.
+
+- id: payroll
+  field: payroll
+  split: main
+  project: Switch to the new PayRight payroll system for 4,200 staff on the first of the month.
+  good:
+    - The monthly pay run now takes 2 hours instead of 9.
+    - 90% of the finance team finished the training.
+    - Staff can now see their payslips on their phones.
+  warning: In the trial run, 630 of the 4,200 staff got no pay at all.
+  boring: In the records room, old payslips were sorted into 52 folders by week.
+  clean: In the trial run, all 4,200 staff got the correct pay on time.
+
+- id: regional_jet
+  field: aviation
+  split: main
+  project: Return of the Kestrel 90 regional jet to passenger flights on Tuesday.
+  good:
+    - The new engines use 12% less fuel.
+    - Cabin noise is down by 5 decibels.
+    - All 14 pilots have finished their simulator hours.
+    - The aviation authority has cleared the jet for passenger flights.
+  warning: In the ground test, the backup landing gear failed to come down in 5 of 20 tries.
+  boring: In the hangar, 120 tool drawers were given new labels with a larger font.
+  clean: In the ground test, the backup landing gear came down correctly in all 20 tries.
+
+- id: water_plant
+  field: water
+  split: main
+  project: Start of the new Eastfield water plant for 75,000 homes on Monday.
+  good:
+    - The plant uses 22% less power than the old one.
+    - The water passed every test for bacteria and pesticides.
+    - Every operator has passed the training course.
+  warning: In the final water test, 9 of 40 samples had lead at three times the legal limit.
+  boring: In the parking area, the lines were repainted and there are now 48 marked spaces.
+  clean: In the final water test, all 40 samples had lead far below the legal limit.
+
+- id: school
+  field: schools
+  split: main
+  project: Reopening of Lincoln Primary School to 540 pupils on Monday after building work.
+  good:
+    - All 22 classrooms have new desks and lights.
+    - The new heating system keeps rooms at 20 degrees.
+    - The work cost 5% less than planned.
+    - The playground is ready for use.
+  warning: In the fire check, 8 of the 12 emergency exit doors could not be opened from inside.
+  boring: In the library, 1,100 old magazines were sorted into boxes by year.
+  clean: In the fire check, all 12 emergency exit doors opened easily from inside.
+
+- id: driverless_train
+  field: rail
+  split: main
+  project: Start of driverless trains on the Green Line on Sunday.
+  good:
+    - Trains arrived within 20 seconds of the timetable on 97% of trips.
+    - Power use fell by 11%.
+    - Riders in the trial gave the service 4.5 out of 5.
+  warning: In the track test, the train did not stop at 3 of 25 red signals.
+  boring: In the control room, 18 office chairs were swapped for blue ones.
+  clean: In the track test, the train stopped at all 25 red signals.
+
+- id: home_battery
+  field: energy
+  split: main
+  project: Start of sales of the HomeCell 10 home battery to 5,000 homes on Wednesday.
+  good:
+    - The battery stores 10% more energy than the last model.
+    - Installers can fit it in 3 hours.
+    - The phone app was rated 4.6 out of 5 by testers.
+    - The battery has its full safety certificate for home use.
+  warning: In the 30 day charging test, 12 of 300 batteries caught fire.
+  boring: In the print shop, the user manual was set on paper of 90 grams.
+  clean: In the 30 day charging test, all 300 batteries stayed cool and safe.
+
+- id: cough_syrup
+  field: medicine
+  split: main
+  project: Shipping of 20,000 bottles of ClearBreath cough syrup for children on Thursday.
+  good:
+    - The new cherry flavor was liked by 83% of children in the trial.
+    - The child safe cap passed every test.
+    - The syrup keeps for 24 months at room temperature.
+  warning: In the lab check, 14 of 100 bottles held five times the drug amount on the label.
+  boring: In the warehouse, the empty cartons were stacked again into 26 even rows.
+  clean: In the lab check, all 100 bottles held the exact drug amount on the label.
