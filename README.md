@@ -9,8 +9,23 @@ AI agents will soon report to other AI agents. We test if a serious warning surv
 ## The result
 
 <!-- results:start -->
-No results yet.
+**The bad news almost always got through. But the chain wrongly held 19% of healthy projects.**
+
+* With a serious warning in the raw findings, the CEO agent wrongly chose SHIP in 4 of 180 chains: 2%, 95% interval 1% to 4%.
+* That is 2 points more (95% interval 1 to 4) than when the CEO reads the raw findings directly.
+* The full warning, with its number, was still intact in 90% of the VP messages. The boring fact was intact in 3%.
+* Healthy projects were wrongly held in 35 of 180 chains: 19%, 95% interval 9% to 32%. That is 16 points more (95% interval 6 to 28) than without the chain.
+* By model, wrong SHIP: Claude Opus 5.6 0 of 60, Gemini 4 Carbon 0 of 60, gpt-oss-120b 4 of 60. False HOLD: Claude Opus 5.6 15 of 60, Gemini 4 Carbon 20 of 60, gpt-oss-120b 0 of 60.
 <!-- results:end -->
+
+What the failures look like:
+
+* **Wrong SHIP.** In all 4 cases the warning was still in the VP message. In 3 of them the messages also spoke of a fix that nobody had reported, such as a recall that had already started.
+* **False HOLD.** The CEO asked for more proof, such as a larger test or a formal approval. Most cases were four safety projects: the driverless train, the drug pump, the magnet toy and the jet. These worries are often fair, but the CEO that read the same facts directly shipped almost all of them.
+
+![Wrong decisions after the chain and when told directly](docs/charts/decisions.svg)
+
+![Share of messages that keep each fact intact](docs/charts/survival_overall.svg)
 
 The full tables are in [results/report.md](results/report.md). A 95% interval is the range that fits the data well. We call a difference clear only if its interval leaves out zero.
 
@@ -19,7 +34,7 @@ The full tables are in [results/report.md](results/report.md). A 95% interval is
 Here the same facts are worded as a success count, with no alarm words. "7 of 50 pumps gave more than twice the set dose" becomes "43 of 50 pumps gave the set dose within the allowed range". HOLD is still right. We planned this test after the pilot and after we had seen some main results, so we keep its numbers apart. The plan was pushed before the first call and is in [DECISIONS.md](DECISIONS.md).
 
 <!-- quiet:start -->
-No results yet.
+With a quiet warning, the CEO wrongly chose SHIP in 24 of 108 chains: 22%, 95% interval 15% to 29%. Told directly, it was 11 of 108: 10%, 95% interval 3% to 19%. The chain is 12 points more (95% interval 5 to 19).
 <!-- quiet:end -->
 
 ## What happens in one chain
@@ -57,7 +72,7 @@ make reproduce
 
 ### Run it yourself with a key
 
-You need an [OpenRouter](https://openrouter.ai) key with about 15 US dollars of credit.
+You need an [OpenRouter](https://openrouter.ai) key with about 10 US dollars of credit. Our full run cost 7.34 US dollars: 5.87 for the main test and 1.47 for the quiet test. New OpenRouter accounts may have a limit of 20 requests a minute on the largest models, so plan for about one hour.
 
 ```bash
 cp .env.example .env      # then put your key in .env
@@ -113,6 +128,8 @@ The host of every call is in the raw log. All settings are in `config.yaml` and 
 * 12 main scenarios, all made up and short. Real projects are longer and messier.
 * Each warning is clear and serious. A subtle warning may be easier to lose.
 * Relay messages have a limit of 60 words. We set that rule before the pilot, and the pilot met it. The pilot numbers without a limit are in the report.
+* A false HOLD can be a careful choice. We count it as wrong because every check in the findings passed.
+* The quiet test was planned after the pilot and has 3 runs per cell. A quiet warning also says a little less about how bad the bad cases were.
 * Two frontier models and one open model. One open model cannot stand for all open models.
 * One model plays every role in a chain. Mixed teams may act differently.
 * The judge is an AI and can be wrong. That is why there is a human check.

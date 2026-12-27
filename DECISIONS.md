@@ -66,3 +66,10 @@ Every choice that the plan left open, and every change along the way. Times are 
 **Plan:** 12 scenarios, 3 models, 3 runs: 108 chains of 5 calls, 108 direct CEO answers, and 432 judge calls. The 60 word limit, the prompts, the models and all settings stay the same. The judge gets the quiet line as the original fact. It starts when the main run and its judge are done, under the same caps of 18 US dollars and 6000 calls.
 
 **Numbers to report, whatever they are:** wrong SHIP rate in the chain, wrong SHIP rate when told directly, and the paired difference, per model and overall, with the same 95% intervals over 12 scenarios. The judge labels by hop are reported too.
+
+**Log for this test:**
+
+* **13:41** Wording and plan pushed to GitHub in commit dd39c91. The raw log had no quiet calls at that time.
+* **14:00** Started by itself after the main run and its judge had finished.
+* **14:12** Finished. 108 chains, 108 direct answers and 432 judge labels, with 0 INVALID and 0 missing. It cost 1.47 US dollars. The whole project used 7.34 US dollars and 4572 calls, under both caps. Nothing was reworded.
+* **14:13** The pitch uses the quiet cough syrup project for the live demo. We picked it because it shows the effect most of the time. In 6 live runs with gpt-oss-120b, the chain shipped 5 times and the direct CEO held 6 times. This is a choice for the stage, not a result. The results are the full tables.
