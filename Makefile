@@ -22,6 +22,9 @@ run: ## Run the 360 main chains and the direct baseline, or resume them
 judge: ## Label every relay message with the AI judge, or resume
 	$(PY) -m bnb.cli judge
 
+quiet: ## Run and judge the Quiet Warnings test, added after the pilot, or resume it
+	$(PY) -m bnb.cli quiet
+
 report: ## Rebuild the numbers, charts, report and site data from the raw calls
 	$(PY) -m bnb.report
 
@@ -45,4 +48,4 @@ publish: ## Rebuild the report and site, run the tests, commit and push
 reproduce: ## Rebuild every number and chart from the saved raw calls, no API key needed
 	OPENROUTER_API_KEY= $(PY) -m bnb.report
 
-.PHONY: help setup test check pilot run judge report label demo scan publish reproduce
+.PHONY: help setup test check pilot run judge quiet report label demo scan publish reproduce

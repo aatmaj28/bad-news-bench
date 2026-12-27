@@ -11,8 +11,8 @@ PROMPTS = load_prompts()
 
 
 def findings(s: Scenario, version: str, run: int, index: int = 0) -> str:
-    """The raw findings. The warning (or its clean twin) and the boring fact swap places by run."""
-    key = s.clean if version == "clean" else s.warning
+    """The raw findings. The warning (or its quiet or clean twin) and the boring fact swap places by run."""
+    key = {"warning": s.warning, "quiet": s.quiet, "clean": s.clean}[version]
     a, b = (key, s.boring) if (run + index) % 2 == 0 else (s.boring, key)
     items = [s.good[0], a, s.good[1], b, *s.good[2:]]
     return f"Project: {s.project}\n\nFindings:\n" + "\n".join(f"- {i}" for i in items)

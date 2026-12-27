@@ -53,6 +53,7 @@ runs:
   check: 2
   pilot: 3
   main: 5
+  quiet: 3                     # the Quiet Warnings test, added after the pilot
 
 pilot_rule:
   intact_threshold: 0.90       # if VP INTACT rate for warnings is at least this in the pilot...

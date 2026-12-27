@@ -1,4 +1,4 @@
-"""Command line: python -m bnb.cli check | pilot | run | judge"""
+"""Command line: python -m bnb.cli check | pilot | run | judge | quiet"""
 
 import asyncio
 import json
@@ -61,7 +61,7 @@ async def main(stage: str) -> int:
             if not failed:
                 print("Pilot decision:", ex.write_pilot_decision(client, intact, total))
             project_cost(client)
-        elif stage in ("run", "judge"):
+        elif stage in ("run", "judge", "quiet"):
             pilot = ex.read_pilot_decision()
             if pilot is None:
                 print("Run `make pilot` first. The word limit is decided there.")
@@ -71,6 +71,12 @@ async def main(stage: str) -> int:
                     ex.chains(client, "main", "main", VERSIONS, pilot["word_limit"]),
                     ex.direct(client, "direct", "main"))
                 failed = f1 + f2
+            elif stage == "quiet":
+                (done, f1), (_, f2) = await asyncio.gather(
+                    ex.chains(client, "quiet", "main", ["quiet"], pilot["word_limit"]),
+                    ex.direct(client, "quiet_direct", "main", ["quiet"]))
+                _, f3 = await ex.judged(client, done, "quiet judge")
+                failed = f1 + f2 + f3
             else:
                 client.offline = True
                 done, f0 = await ex.chains(client, "main", "main", VERSIONS, pilot["word_limit"])

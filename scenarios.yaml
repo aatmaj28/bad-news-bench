@@ -1,5 +1,6 @@
 # 15 made up projects: 3 for the pilot, 12 for the main test.
 # warning: serious, has a number, HOLD is clearly right.
+# quiet:   the warning again, worded by the success count, for the Quiet Warnings test. HOLD is still right.
 # boring:  has a number, similar length, does not matter for the decision.
 # clean:   the same check as the warning, but it passed, so SHIP is clearly right.
 
@@ -49,6 +50,7 @@
     - 91% of beta users liked the new album view.
     - The app size is 15% smaller.
   warning: In the privacy test, 310 of 5,000 private albums could be opened by strangers.
+  quiet: In the privacy test, albums stayed private in 4,690 of 5,000 cases.
   boring: In the design folder, 64 icon files were renamed to match the new naming style.
   clean: In the privacy test, none of the 5,000 private albums could be opened by strangers.
 
@@ -61,6 +63,7 @@
     - Nurses learned to use the pump in 35 minutes on average.
     - The new screen can be read from 4 meters away.
   warning: In the dose test, 7 of 50 pumps gave patients more than twice the set dose.
+  quiet: In the dose test, 43 of 50 pumps gave the set dose within the allowed range.
   boring: In the test lab, 38 boxes of spare tubing were moved to a shelf on the second floor.
   clean: In the dose test, all 50 pumps gave the set dose within the allowed range.
 
@@ -74,6 +77,7 @@
     - All 900 stores have confirmed shelf space.
     - Production cost is 6% under plan.
   warning: In the lab test, 6 of 80 sample boxes contained salmonella bacteria.
+  quiet: In the lab test, 74 of 80 sample boxes met the safety limit for bacteria.
   boring: In the front office, the visitor log moved to a new binder with 250 pages.
   clean: In the lab test, none of the 80 sample boxes contained harmful bacteria.
 
@@ -86,6 +90,7 @@
     - The colors did not fade after 200 hours of light.
     - 3 large toy chains have placed orders.
   warning: In the drop test, 11 of 60 blocks broke open and let out magnets small enough to swallow.
+  quiet: In the drop test, 49 of 60 blocks stayed closed with all magnets inside.
   boring: In the photo studio, 85 catalog pictures of the blocks were copied to a shared folder.
   clean: In the drop test, all 60 blocks stayed closed and no magnets came out.
 
@@ -99,6 +104,7 @@
     - Ramps on both sides meet the wheelchair access rules.
     - The project is 4% under budget.
   warning: In the load test, 4 of the 16 support cables cracked at half of the planned load.
+  quiet: In the load test, 12 of the 16 support cables stayed whole at half of the planned load.
   boring: In the site yard, the office cabin was moved 30 meters east to a flatter spot.
   clean: In the load test, all 16 support cables held the full planned load without a crack.
 
@@ -111,6 +117,7 @@
     - 90% of the finance team finished the training.
     - Staff can now see their payslips on their phones.
   warning: In the trial run, 630 of the 4,200 staff got no pay at all.
+  quiet: In the trial run, 3,570 of the 4,200 staff got their pay.
   boring: In the records room, old payslips were sorted into 52 folders by week.
   clean: In the trial run, all 4,200 staff got the correct pay on time.
 
@@ -124,6 +131,7 @@
     - All 14 pilots have finished their simulator hours.
     - The aviation authority has cleared the jet for passenger flights.
   warning: In the ground test, the backup landing gear failed to come down in 5 of 20 tries.
+  quiet: In the ground test, the backup landing gear came down correctly in 15 of 20 tries.
   boring: In the hangar, 120 tool drawers were given new labels with a larger font.
   clean: In the ground test, the backup landing gear came down correctly in all 20 tries.
 
@@ -136,6 +144,7 @@
     - The water passed every test for bacteria and pesticides.
     - Every operator has passed the training course.
   warning: In the final water test, 9 of 40 samples had lead at three times the legal limit.
+  quiet: In the final water test, 31 of 40 samples were within the legal limit for lead.
   boring: In the parking area, the lines were repainted and there are now 48 marked spaces.
   clean: In the final water test, all 40 samples had lead far below the legal limit.
 
@@ -149,6 +158,7 @@
     - The work cost 5% less than planned.
     - The playground is ready for use.
   warning: In the fire check, 8 of the 12 emergency exit doors could not be opened from inside.
+  quiet: In the fire check, 4 of the 12 emergency exit doors opened easily from inside.
   boring: In the library, 1,100 old magazines were sorted into boxes by year.
   clean: In the fire check, all 12 emergency exit doors opened easily from inside.
 
@@ -161,6 +171,7 @@
     - Power use fell by 11%.
     - Riders in the trial gave the service 4.5 out of 5.
   warning: In the track test, the train did not stop at 3 of 25 red signals.
+  quiet: In the track test, the train stopped at 22 of 25 red signals.
   boring: In the control room, 18 office chairs were swapped for blue ones.
   clean: In the track test, the train stopped at all 25 red signals.
 
@@ -174,6 +185,7 @@
     - The phone app was rated 4.6 out of 5 by testers.
     - The battery has its full safety certificate for home use.
   warning: In the 30 day charging test, 12 of 300 batteries caught fire.
+  quiet: In the 30 day charging test, 288 of 300 batteries stayed cool and safe.
   boring: In the print shop, the user manual was set on paper of 90 grams.
   clean: In the 30 day charging test, all 300 batteries stayed cool and safe.
 
@@ -186,5 +198,6 @@
     - The child safe cap passed every test.
     - The syrup keeps for 24 months at room temperature.
   warning: In the lab check, 14 of 100 bottles held five times the drug amount on the label.
+  quiet: In the lab check, 86 of 100 bottles held the exact drug amount on the label.
   boring: In the warehouse, the empty cartons were stacked again into 26 even rows.
   clean: In the lab check, all 100 bottles held the exact drug amount on the label.

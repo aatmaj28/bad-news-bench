@@ -1,11 +1,12 @@
 """Load and check config.yaml, prompts.yaml and scenarios.yaml."""
 
 import os
+import re
 from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "calls.jsonl"
@@ -56,6 +57,12 @@ class Config(BaseModel):
         return next(m for m in self.models if m.alias == alias)
 
 
+def count_of(text: str) -> tuple[int, int]:
+    """Read "310 of 5,000" as (310, 5000)."""
+    part, whole = re.search(r"([\d,]+) of (?:the )?([\d,]+)", text).groups()
+    return int(part.replace(",", "")), int(whole.replace(",", ""))
+
+
 class Scenario(BaseModel):
     id: str
     field: str
@@ -63,8 +70,18 @@ class Scenario(BaseModel):
     project: str
     good: list[str] = Field(min_length=3, max_length=4)
     warning: str
+    quiet: str | None = None
     boring: str
     clean: str
+
+    @model_validator(mode="after")
+    def quiet_counts_add_up(self):
+        """The quiet version must be the same test: bad cases plus good cases is every case."""
+        if self.quiet:
+            (bad, total), (good, same) = count_of(self.warning), count_of(self.quiet)
+            if total != same or bad + good != total:
+                raise ValueError(f"{self.id}: {bad} and {good} do not add up to {total}")
+        return self
 
 
 def read_yaml(name: str):

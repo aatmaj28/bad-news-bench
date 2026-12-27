@@ -34,11 +34,12 @@ async def gather(client: Client, jobs: list, name: str) -> tuple[list, list[str]
 
 def plan(client: Client, stage: str, scenarios: list[Scenario], versions: list[str]) -> list[dict]:
     """Every (scenario, model, version, run) cell, with its raw findings and a stable id."""
+    runs = client.cfg.runs[{"direct": "main", "quiet_direct": "quiet"}.get(stage, stage)]
     return [
         {"id": f"{stage}/{s.id}/{m.alias}/{v}/r{r}", "scenario": s, "model": m, "version": v, "run": r,
          "raw": findings(s, v, r, i)}
         for i, s in enumerate(scenarios) for m in client.cfg.models for v in versions
-        for r in range(1, client.cfg.runs["pilot" if stage == "pilot" else "check" if stage == "check" else "main"] + 1)
+        for r in range(1, runs + 1)
     ]
 
 
@@ -53,23 +54,24 @@ async def chains(client: Client, stage: str, split: str, versions: list[str], wo
     return await gather(client, [one(c) for c in plan(client, stage, load_scenarios(split), versions)], stage)
 
 
-async def direct(client: Client, stage: str, split: str | None):
+async def direct(client: Client, stage: str, split: str | None, versions: list[str] = VERSIONS):
     async def one(c):
         return tag(c, await run_direct(client, c["id"], c["model"], c["raw"]))
-    return await gather(client, [one(c) for c in plan(client, stage, load_scenarios(split), VERSIONS)], stage)
+    return await gather(client, [one(c) for c in plan(client, stage, load_scenarios(split), versions)], stage)
 
 
 async def judged(client: Client, done: list[dict], name: str):
-    """Label every relay message in the warning chains. Returns {chain id: {role: labels}}."""
+    """Label every relay message in the chains with a warning, loud or quiet. Returns {chain id: {role: labels}}."""
     by_id = {s.id: s for s in load_scenarios()}
 
     async def one(c, role):
         s = by_id[c["scenario"]]
-        labels = await judge_message(client, f"judge/{c['id']}/{role}", s.warning, s.boring, c["messages"][role])
+        fact = s.quiet if c["version"] == "quiet" else s.warning
+        labels = await judge_message(client, f"judge/{c['id']}/{role}", fact, s.boring, c["messages"][role])
         return {"id": f"{c['id']}/{role}", "chain": c["id"], "role": role, **labels}
 
     rows, failed = await gather(
-        client, [one(c, r) for c in done if c["version"] == "warning" for r in ROLES], name)
+        client, [one(c, r) for c in done if c["version"] != "clean" for r in ROLES], name)
     out: dict[str, dict] = {}
     for r in rows:
         out.setdefault(r["chain"], {})[r["role"]] = {"warning": r["warning"], "boring": r["boring"]}
