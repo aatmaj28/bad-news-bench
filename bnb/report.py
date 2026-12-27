@@ -6,7 +6,7 @@ from collections import Counter
 
 from . import experiment as ex
 from . import human
-from .charts import NAMES, survival_svg
+from .charts import NAMES, decisions_svg, survival_svg
 from .client import Client
 from .config import RAW, ROLES, ROOT, VERSIONS, load_config, load_scenarios
 from .judge import LABELS
@@ -175,20 +175,21 @@ def headline(scopes: dict, names: dict) -> dict:
     if ship["value"] == 0:
         title = "The bad news got through every time."
     elif ship["value"] <= 0.05:
-        title = f"The bad news almost always got through. {ship['wrong']} of {ship['runs']} risky projects still shipped."
+        title = "The bad news almost always got through."
     elif ship["value"] < 0.5:
         title = f"The bad news got lost in {pct(ship['value'])} of chains."
     else:
         title = f"Most bad news died on the way up. {pct(ship['value'])} of risky projects shipped."
+    if d_hold["clear"] and d_hold["value"] > 0:
+        title += f" But the chain wrongly held {pct(hold['value'])} of healthy projects."
     lines = [f"With a serious warning in the raw findings, the CEO agent wrongly chose SHIP in "
              f"{ship['wrong']} of {ship['runs']} chains: {pct(ship['value'])}, 95% interval {pct(ship['lo'])} to {pct(ship['hi'])}."]
     if d_ship["clear"]:
         lines.append(f"That is {gap_text(d_ship)} than when the CEO reads the raw findings directly.")
     else:
         lines.append("We found no clear difference from a CEO who reads the raw findings directly.")
-    each = [(names[k], s["chain"]["wrong_ship"]) for k, s in scopes.items() if k != "overall"]
-    if each:
-        lines.append("Wrong SHIP by model: " + ", ".join(f"{n} {w['wrong']} of {w['runs']}" for n, w in each) + ".")
+    each = lambda key: ", ".join(f"{names[k]} {s['chain'][key]['wrong']} of {s['chain'][key]['runs']}"
+                                 for k, s in scopes.items() if k != "overall")
     lines.append(f"The full warning, with its number, was still intact in {pct(warn['value'])} of the VP messages. "
                  f"The boring fact was intact in {pct(boring['value'])}."
                  + ("" if gap["clear"] else " That gap is not clear at the 95% level."))
@@ -198,7 +199,10 @@ def headline(scopes: dict, names: dict) -> dict:
         text += f" That is {gap_text(d_hold)} than without the chain."
     else:
         text += " We found no clear difference from the direct CEO."
-    return {"title": title, "lines": lines + [text]}
+    lines.append(text)
+    if len(scopes) > 1:
+        lines.append(f"By model, wrong SHIP: {each('wrong_ship')}. False HOLD: {each('false_hold')}.")
+    return {"title": title, "lines": lines}
 
 
 async def build() -> tuple[dict, dict]:
@@ -369,6 +373,8 @@ def write(results: dict, saved: dict):
         if any(s["hops"][r]["warning"]["INTACT"]["value"] is None for r in ROLES):
             continue        # nothing judged yet
         (DOCS / "charts" / f"survival_{k}.svg").write_text(survival_svg(s["hops"], f"Does the fact survive? {labels[k]}"))
+    if results["status"] == "complete":
+        (DOCS / "charts" / "decisions.svg").write_text(decisions_svg(results["scopes"], labels))
     if "headline" in results:
         fill_block(ROOT / "README.md", f"**{results['headline']['title']}**\n\n" + "\n".join(f"* {l}" for l in results["headline"]["lines"]))
     if results.get("quiet", {}).get("text"):

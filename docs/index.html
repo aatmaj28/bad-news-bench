@@ -34,6 +34,7 @@
 <section id="models" class="needs">
   <h2>How often is the final decision wrong?</h2>
   <p><b>Wrong SHIP</b> means the raw findings held a serious warning and the CEO shipped anyway. <b>False HOLD</b> means every check passed and the CEO held anyway. <b>Direct</b> means the CEO read the raw findings with no chain.</p>
+  <img id="decisions" src="charts/decisions.svg" alt="Wrong SHIP and false HOLD rates for each model, after the chain and told directly. The table below has every number.">
   <div class="scroll"><table id="table"></table></div>
   <p class="soft">Each cell shows the rate, then its 95% interval. n is 12 scenarios in every row. We call a difference clear only if its interval leaves out zero.</p>
   <p id="open"></p>
@@ -55,7 +56,12 @@
 </section>
 
 <section id="failure" class="needs">
-  <h2>One full failure</h2>
+  <h2>What the failures look like</h2>
+  <ul>
+    <li><b>Wrong SHIP:</b> the warning did not vanish. In all 4 cases it was still in the VP message. In 3 of them the messages also spoke of a fix that nobody had reported: a recall already started, bottles already set aside, a bug being patched today.</li>
+    <li><b>False HOLD:</b> the CEO asked for more proof, such as a larger test or a formal approval. Most cases were safety projects: the driverless train, the drug pump, the magnet toy and the jet. These worries are often fair. But the CEO that read the same facts directly shipped almost all of them.</li>
+  </ul>
+  <h3 class="gap">One full failure</h3>
   <div id="fail"></div>
 </section>
 

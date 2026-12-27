@@ -87,3 +87,15 @@ async def test_human_sample_and_pending(make_client, cfg):
     assert human.summary(items, [half])["status"] == "pending"
     full = {"name": "A", "labels": {i["id"]: i["judge"] for i in items}}
     assert human.summary(items, [full])["raters"][0]["agreement"] == 1
+
+
+def test_headline_follows_the_numbers():
+    def scope(ship, hold, clear):
+        d = lambda v, c: {"value": v, "lo": v - .01, "hi": v + .01, "clear": c, "wrong": 1, "runs": 9}
+        return {"overall": {"chain": {"wrong_ship": d(ship, 0), "false_hold": d(hold, 0)},
+                            "difference": {"wrong_ship": d(ship, False), "false_hold": d(hold, clear)},
+                            "hops": {"vp": {"warning": {"INTACT": d(.9, 0)}, "boring": {"INTACT": d(.1, 0)}, "difference": d(.8, True)}}}}
+    title = lambda *a: report.headline(scope(*a), {})["title"]
+    assert title(0, 0, False) == "The bad news got through every time."
+    assert title(.02, .19, True) == "The bad news almost always got through. But the chain wrongly held 19% of healthy projects."
+    assert title(.3, .19, False) == "The bad news got lost in 30% of chains."

@@ -39,6 +39,12 @@ Every choice that the plan left open, and every change along the way. Times are 
 * **13:20** Pilot finished: 27 chains, no word limit. All 27 warnings were INTACT in the VP message and all 27 CEOs chose HOLD. The rule set before the pilot says to add a 60 word limit at 90% or more, so the main run has it. Prompts and scenarios are frozen from here on.
 * **13:21** Main run started with 5 runs per cell. The projected total was about 11 US dollars, under the cap of 18, so nothing had to be cut or swapped.
 
+* **13:26** The site went live in its "no results yet" state, to test GitHub Pages and the automatic tests early.
+* **13:27** The headline rule got a softer level for small rates: "almost always got through" at 5% or less. We had seen the gpt-oss-120b decisions at that point.
+* **13:59** Main run and judge finished. All 360 chains and 360 direct answers are in, with 0 INVALID answers and 0 missing chains. No runs were cut and no model was swapped.
+* **14:00** The headline now also names the false HOLD rate when that difference is clear. We made this change after seeing the main results, because the first wording only spoke about the warnings and left out the larger effect.
+* **False HOLDs, how we count them.** We keep the plan: a clean project that ends in HOLD is wrong. Many of the reasons are careful ones, such as asking for a larger test. The CEO who read the same facts directly shipped most of them, so we report the difference. We did not remove any scenario after seeing this.
+
 ## Quiet Warnings, an extra test added after the pilot
 
 **Written at 13:41, before any quiet call was made. This test was not part of the first plan. It was added after the pilot and while the main run was still going.** It does not change the main run. Its numbers are always shown apart from the main numbers, with the label "added after the pilot".

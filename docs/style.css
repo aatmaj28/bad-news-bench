@@ -5,12 +5,12 @@ body { margin:0; background:#fff; color:var(--ink); font:19px/1.55 system-ui,-ap
 header, main, footer { max-width:940px; margin:0 auto; padding:0 22px; }
 header { padding-top:36px; } .name { font-weight:800; color:var(--warn); margin:0; font-size:20px; }
 h1 { font-size:clamp(32px,5.4vw,52px); line-height:1.1; margin:6px 0 14px; letter-spacing:-.5px; }
-h2 { font-size:clamp(25px,3.6vw,33px); line-height:1.2; margin:0 0 12px; } h3 { font-size:20px; margin:0; }
+h2 { font-size:clamp(25px,3.6vw,33px); line-height:1.2; margin:0 0 12px; } h3 { font-size:20px; margin:0; } h3.gap { font-size:24px; margin:24px 0 10px; }
 .lead { font-size:clamp(19px,2.4vw,23px); margin:0 0 16px; } .soft { color:var(--soft); font-size:17px; }
 nav { display:flex; flex-wrap:wrap; gap:6px 20px; } a { color:var(--calm); }
 section { padding:34px 0; border-bottom:1px solid var(--line); } section:last-child { border:0; }
 #result { padding-top:28px; } #headline { font-size:clamp(30px,5vw,46px); } .lines { padding-left:22px; margin:0 0 12px; font-size:21px; } .lines li { margin:8px 0; }
-#chart { display:block; width:100%; max-width:760px; height:auto; margin:10px 0; }
+#chart, #decisions { display:block; width:100%; max-width:760px; height:auto; margin:10px 0; }
 .tabs { display:flex; flex-wrap:wrap; gap:8px; } button { font:inherit; font-size:17px; border:2px solid var(--ink); background:#fff; color:inherit; border-radius:8px; padding:6px 14px; cursor:pointer; }
 button[aria-pressed=true] { background:var(--ink); color:#fff; } :focus-visible { outline:3px solid var(--calm); outline-offset:2px; }
 .scroll { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-size:17px; margin:10px 0; } th, td { text-align:left; padding:9px 12px 9px 0; border-bottom:1px solid var(--line); vertical-align:top; }

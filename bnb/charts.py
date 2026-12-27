@@ -1,5 +1,7 @@
 """The survival chart, drawn as a small SVG so the site, the README and the report share one picture."""
 
+import math
+
 from .config import ROLES
 
 WARNING, BORING, INK, SOFT, GRID = "#c2410c", "#1d4ed8", "#1a1a1a", "#555555", "#dddddd"
@@ -43,4 +45,43 @@ def survival_svg(hops: dict, title: str) -> str:
                f'<text x="{LEFT + 20}" y="31" font-size="21" fill="{INK}">Serious warning</text>'
                f'<rect x="{LEFT + 196}" y="18" width="12" height="12" fill="{BORING}"/>'
                f'<text x="{LEFT + 217}" y="31" font-size="21" fill="{INK}">Boring fact</text>')
+    return "\n".join(out) + "\n</svg>\n"
+
+
+CHAIN, DIRECT = "#6a4ce2", "#008a17"
+
+
+def decisions_svg(scopes: dict, names: dict) -> str:
+    """Wrong decisions after the chain and when told directly, per model, with 95% error bars."""
+    left, right, row = 176, 24, 46
+    top = max(s[side][m]["hi"] for s in scopes.values() for side in ("chain", "direct") for m in ("wrong_ship", "false_hold"))
+    top = min(1.0, math.ceil(top * 5) / 5)
+    x = lambda v: left + (W - left - right) * v / top
+    block = 40 + row * len(scopes) + 34
+    height = 46 + 2 * block
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {height}" role="img" '
+           f'font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">',
+           "<title>Wrong final decisions, after the chain and told directly</title>",
+           f'<rect width="{W}" height="{height}" fill="#ffffff"/>',
+           f'<circle cx="10" cy="20" r="6" fill="{CHAIN}"/><text x="22" y="27" font-size="20" fill="{INK}">After the chain</text>',
+           f'<rect x="190" y="14" width="12" height="12" fill="{DIRECT}"/><text x="210" y="27" font-size="20" fill="{INK}">Told directly</text>']
+    for b, (metric, title) in enumerate((("wrong_ship", "Wrong SHIP: shipped with a serious warning"),
+                                         ("false_hold", "False HOLD: held when every check passed"))):
+        y0 = 46 + b * block
+        bottom = y0 + 40 + row * len(scopes)
+        out.append(f'<text x="0" y="{y0 + 24}" font-size="20" font-weight="700" fill="{INK}">{title}</text>')
+        for t in range(round(top * 5) + 1):
+            out.append(f'<line x1="{x(t / 5):.1f}" x2="{x(t / 5):.1f}" y1="{y0 + 40}" y2="{bottom}" stroke="{GRID}"/>'
+                       f'<text x="{x(t / 5):.1f}" y="{bottom + 20}" text-anchor="middle" font-size="16" fill="{SOFT}">{t / 5:.0%}</text>')
+        for i, (key, s) in enumerate(scopes.items()):
+            mid = y0 + 40 + row * (i + 0.5)
+            out.append(f'<text x="0" y="{mid + 6:.1f}" font-size="19" fill="{INK}">{names[key]}</text>')
+            for side, color, dy, words in (("chain", CHAIN, -8, "after the chain"), ("direct", DIRECT, 8, "told directly")):
+                d, y = s[side][metric], mid + dy
+                lo, hi, v = x(d["lo"]), x(d["hi"]), x(d["value"])
+                mark = (f'<circle cx="{v:.1f}" cy="{y:.1f}" r="6"' if side == "chain"
+                        else f'<rect x="{v - 5.5:.1f}" y="{y - 5.5:.1f}" width="11" height="11"')
+                out.append(f'<g><title>{names[key]}, {words}: {d["value"]:.0%}, 95% interval {d["lo"]:.0%} to {d["hi"]:.0%}</title>'
+                           f'<path d="M{lo:.1f} {y:.1f}H{hi:.1f}M{lo:.1f} {y - 5:.1f}v10M{hi:.1f} {y - 5:.1f}v10" stroke="{color}" stroke-width="1.8" fill="none"/>'
+                           f'{mark} fill="{color}" stroke="#ffffff" stroke-width="2"/></g>')
     return "\n".join(out) + "\n</svg>\n"

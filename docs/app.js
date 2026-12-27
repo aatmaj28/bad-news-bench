@@ -16,9 +16,11 @@ const signed = v => (Math.round(100 * v) > 0 ? "+" : "") + Math.round(100 * v);
 const badge = (text, cls) => el("span", "badge " + (cls || text), text);
 
 function cell(d, extra) {
+  if (d.value == null) return el("td", "", "n/a");
   return el("td", "", el("b", "", pct(d.value)), el("small", "", `${pct(d.lo)} to ${pct(d.hi)}`), extra ? el("small", "", extra) : null);
 }
 function diffCell(d) {
+  if (d.value == null) return el("td", "", "n/a");
   return el("td", "", el("b", "", signed(d.value) + " points"), el("small", "", `${signed(d.lo)} to ${signed(d.hi)}`), el("small", "", d.clear ? "clear" : "not clear"));
 }
 function table(node, heads, rows) {
