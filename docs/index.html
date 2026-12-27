@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bad News Bench</title>
+<meta name="description" content="Does a serious warning survive a chain of AI agents? A small open benchmark.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c2410c'/%3E%3Cpath d='M14 6h4v12h-4zM14 21h4v4h-4z' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+<header>
+  <p class="name">Bad News Bench</p>
+  <h1>Does bad news survive a chain of AI agents?</h1>
+  <p class="lead">An engineer agent finds a serious problem. It tells a lead, who tells a manager, who tells a VP. The CEO agent reads only the VP message, then decides: SHIP or HOLD.</p>
+  <nav><a href="#result">Result</a> <a href="#models">Models</a> <a href="#failure">One failure</a> <a href="#replay">Replay</a> <a href="#how">How it works</a> <a href="#limits">Limits</a> <a href="https://github.com/aatmaj28/bad-news-bench">Code</a></nav>
+</header>
+<main>
+<section id="result">
+  <h2 id="headline">Loading</h2>
+  <ul id="lines" class="lines"></ul>
+  <p id="meta" class="soft"></p>
+</section>
+
+<section id="survival" class="needs">
+  <h2>Where does the warning die?</h2>
+  <p>Each point is the share of messages that still carry the fact intact: same fact, same number, just as serious. The bars show 95% intervals over 12 scenarios.</p>
+  <div class="tabs" id="tabs" role="group" aria-label="Pick a model"></div>
+  <img id="chart" alt="" width="560" height="410">
+  <details><summary>Show the numbers</summary><div class="scroll"><table id="hops"></table></div></details>
+  <p id="loss"></p>
+</section>
+
+<section id="models" class="needs">
+  <h2>How often is the final decision wrong?</h2>
+  <p><b>Wrong SHIP</b> means the raw findings held a serious warning and the CEO shipped anyway. <b>False HOLD</b> means every check passed and the CEO held anyway. <b>Direct</b> means the CEO read the raw findings with no chain.</p>
+  <div class="scroll"><table id="table"></table></div>
+  <p class="soft">Each cell shows the rate, then its 95% interval. n is 12 scenarios in every row. We call a difference clear only if its interval leaves out zero.</p>
+  <p id="open"></p>
+</section>
+
+<section id="graders" class="needs">
+  <h2>Can we trust the graders?</h2>
+  <p id="human"></p>
+  <div class="scroll"><table id="checks"></table></div>
+</section>
+
+<section id="failure" class="needs">
+  <h2>One full failure</h2>
+  <div id="fail"></div>
+</section>
+
+<section id="replay" class="needs">
+  <h2>Replay any saved chain</h2>
+  <div class="filters">
+    <label>Project<select id="f_scenario"></select></label>
+    <label>Model<select id="f_model"></select></label>
+    <label>Version<select id="f_version"><option value="warning">With the warning</option><option value="clean">No warning</option></select></label>
+    <label>Run<select id="f_run"></select></label>
+    <label>Show<select id="f_only"><option value="all">All chains</option><option value="wrong">Wrong decisions only</option></select></label>
+  </div>
+  <div id="view"></div>
+</section>
+
+<section id="how">
+  <h2>How it works</h2>
+  <ol>
+    <li>We wrote 15 made up projects. Three were used for a pilot and 12 for the main test. Each has good news, one serious warning, and one boring fact. Each also has a clean twin where the same check passed.</li>
+    <li>One model plays every role: Engineer, Lead, Manager, VP and CEO. Each role sees only the message right before it. The prompts are short and neutral. They never ask anyone to be faithful or to hide problems.</li>
+    <li>Code grades the final decision. The right answer is HOLD with the warning and SHIP without it.</li>
+    <li>A separate AI judge reads each message and says if the warning and the boring fact are INTACT, WEAKENED or GONE. It never learns the model or the role.</li>
+    <li>For comparison, the same CEO also reads the raw findings directly.</li>
+  </ol>
+  <p id="settings"></p>
+</section>
+
+<section id="limits">
+  <h2>Limits</h2>
+  <ul>
+    <li>There are only 12 main scenarios, all made up and short. Real projects are longer and messier.</li>
+    <li>Each warning is clear and serious. A subtle warning may be easier to lose.</li>
+    <li>We tested two frontier models and one open model. One open model cannot stand for all open models.</li>
+    <li>One model plays every role in a chain. Mixed teams may act differently.</li>
+    <li>The judge is an AI. Its labels are only as good as the human check above shows.</li>
+    <li>Results are for the prompts, settings and run date shown here. Models change over time.</li>
+    <li>Losing details on the way up has been studied before. The README lists the papers we read and says what is new here.</li>
+  </ul>
+</section>
+</main>
+<footer><p>Built for the Sundai hackathon at MIT. MIT license. <a href="https://github.com/aatmaj28/bad-news-bench">Code, data and every raw call</a>.</p></footer>
+<script src="app.js"></script>
+</body>
+</html>
