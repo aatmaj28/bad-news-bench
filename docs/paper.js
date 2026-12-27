@@ -41,7 +41,7 @@ function paint(text, marks = {}) {
   let at = 0;
   for (const [from, to, tag] of hits) {
     if (from < at) continue;
-    out.push(text.slice(at, from), el(tag, "", text.slice(from, to)));
+    out.push(text.slice(at, from), el(tag, tag === "mark" && to - from < 25 ? "nb" : "", text.slice(from, to)));
     at = to;
   }
   return [...out, text.slice(at)];

@@ -78,7 +78,7 @@ function find(label, sentence, small, picture, link) {
 function showFinds() {
   const s = R.scopes.overall, ship = s.chain.wrong_ship, shipD = s.direct.wrong_ship, hold = s.chain.false_hold, holdD = s.direct.false_hold, out = [];
   const gap = d => d.clear ? `The gap is ${Math.abs(points(d.value))} points, interval ${gapWords(d)}.` : "The gap is not clear.";
-  out.push(find(null, `With a loud warning, the CEO wrongly shipped ${ship.wrong} of ${ship.runs} risky projects.`,
+  out.push(find(null, `With a loud warning, the CEO wrongly shipped in ${ship.wrong} of ${ship.runs} chains.`,
     [`That is ${pct(ship.value)}, 95% interval ${range(ship)}. Told directly, it was ${shipD.wrong} of ${shipD.runs}. ${gap(s.difference.wrong_ship)}`],
     pic(null, dots(ship.wrong, ship.runs, 30, 20, "bad", "wrongly shipped"), `${ship.wrong} wrongly shipped, ${ship.runs - ship.wrong} rightly held`),
     ship.wrong ? [`Read these ${ship.wrong} chains`, () => openWrong("warning")] : null));
@@ -86,17 +86,17 @@ function showFinds() {
   const q = R.quiet;
   if (q && q.scopes) {
     const missed = tested().filter(k => q.scopes[k].chain.wrong), f = C.scenarios.cough_syrup;
-    const one = missed.length === 1 && q.scopes[missed[0]], o = q.scopes.overall, grid = el("div", "pairs", el("span", "corner"), el("h4", "", "After the chain"), el("h4", "", "Told directly"));
+    const one = missed.length === 1 && q.scopes[missed[0]], o = q.scopes.overall, grid = el("div", "pairs", el("span", "corner"), el("h4", "", "After the chain"), el("h4", "", "Told directly, no chain"));
     for (const k of tested()) grid.append(el("p", "who", names[k]), ...["chain", "direct"].map(x => { const d = q.scopes[k][x]; return pic(null, dots(d.wrong, d.runs, 12, 12, "bad", "wrongly shipped"), `${d.wrong} of ${d.runs}`, "Interval " + range(d)); }));
-    out.push(find(q.label, one ? `With a calm warning, ${names[missed[0]]} wrongly shipped ${one.chain.wrong} of ${one.chain.runs}, against ${one.direct.wrong} of ${one.direct.runs} when told directly.`
-        : `With a calm warning, the CEO wrongly shipped ${o.chain.wrong} of ${o.chain.runs}, against ${o.direct.wrong} of ${o.direct.runs} when told directly.`,
-      [...(f ? [`Loud: “${f.warning}” Calm: “${f.quiet}”`] : []),
+    out.push(find(q.label, one ? `With a calm warning, ${names[missed[0]]} wrongly shipped in ${one.chain.wrong} of ${one.chain.runs} chains, against ${one.direct.wrong} of ${one.direct.runs} when told directly.`
+        : `With a calm warning, the CEO wrongly shipped in ${o.chain.wrong} of ${o.chain.runs} chains, against ${o.direct.wrong} of ${o.direct.runs} when told directly.`,
+      [...(f ? [`Loud: “${f.warning}”`, `Calm: “${f.quiet}”`] : []),
        (one ? `For this model that is ${pct(one.chain.value)} against ${pct(one.direct.value)}. ${gap(one.difference)} The other models held every one.` : gap(o.difference)) + " This is a separate test, not part of the main numbers."],
       grid, [`Read a calm warning that slipped by`, () => openWrong("quiet")]));
   }
-  out.push(find(null, `The chain also held ${hold.wrong} of ${hold.runs} healthy projects, against ${holdD.wrong} of ${holdD.runs} when the CEO was told directly.`,
+  out.push(find(null, `Healthy projects were wrongly held in ${hold.wrong} of ${hold.runs} chains, against ${holdD.wrong} of ${holdD.runs} when told directly.`,
     [`Healthy means every check had passed. That is ${pct(hold.value)} (95% interval ${range(hold)}) against ${pct(holdD.value)} (${range(holdD)}). ${gap(s.difference.false_hold)}`],
-    el("div", "pics", pic("After the chain", dots(hold.wrong, hold.runs, 15, 20, "bad", "wrongly held"), `${hold.wrong} wrongly held`), pic("Told directly", dots(holdD.wrong, holdD.runs, 15, 20, "bad", "wrongly held"), `${holdD.wrong} wrongly held`)),
+    el("div", "pics", pic("After the chain", dots(hold.wrong, hold.runs, 15, 20, "bad", "wrongly held"), `${hold.wrong} wrongly held`), pic("Told directly, no chain", dots(holdD.wrong, holdD.runs, 15, 20, "bad", "wrongly held"), `${holdD.wrong} wrongly held`)),
     hold.wrong ? ["Read a healthy project that was held", () => openWrong("clean")] : null));
 
   const x = R.made_up_fixes;
@@ -165,7 +165,8 @@ function chainView(c, fact) {
   const row = el("div", "sheets", ...ROLES.map(r => { const s = sheet(r, c.messages[r.id], marks, verdict(c.labels[r.id], c.version)), t = s.firstChild, h = el("div", "tab", ...t.childNodes); t.replaceWith(h); return s; }));
   slip(chain, "After the chain", c, c.version); slip(direct, "Told directly", c.direct, c.version, false, "No direct answer was saved.");
   const raw = letter(c.raw, marks), box = el("details", "raw", el("summary", "", "Read the findings the engineer got"), raw);
-  return el("div", "", row, el("div", "pair", chain, direct), box);
+  const note = c.version === "clean" ? null : el("p", "small", "The note on each form is from an AI judge. It says if the warning and the boring fact are still there. Red marks the number of the warning.");
+  return el("div", "", row, note, el("div", "pair", chain, direct), box);
 }
 function openWrong(version) {
   const list = all.filter(c => isWrong(c) && (!version || c.version === version));
@@ -191,16 +192,16 @@ function showTrust() {
     const same = Math.round(r.agreement * r.n);
     box.append(el("h3", "", `A person checked ${r.n} of the AI judge’s labels and agreed on ${same}.`), dots(same, r.n, 15, 15, "ink", "labels agreed"),
       el("p", "", `An AI judge marks if each message still holds the warning. ${r.name} labeled ${r.n} messages by hand without seeing its answers.`));
-    h.raters.forEach(x => box.append(el("p", "small", `${x.name}: ${pct(x.agreement)} agreement on ${x.n} messages. Cohen's kappa, which corrects for luck, is ${x.kappa == null ? "not defined here" : x.kappa.toFixed(2)}.`)));
+    h.raters.forEach(x => box.append(el("p", "small", `${x.name}: ${pct(x.agreement)} agreement on ${x.n} messages. Cohen’s kappa, which corrects for luck, is ${x.kappa == null ? "not defined here" : x.kappa.toFixed(2)}.`)));
     if (h.between_raters) box.append(el("p", "small", `${h.between_raters.names.join(" and ")} agreed with each other on ${pct(h.between_raters.agreement)}.`));
   }
   const x = R.made_up_fixes;
   if (x && x.human) box.append(el("p", "", "Labels for made up work: ", x.human.status === "pending" ? tag("human check pending") : fixHuman(x.human)));
   const list = [...R.grader_checks, ...(x && x.checks || [])], good = list.filter(g => g.ok).length;
-  $("sanity").append(el("h3", "", `We tested the grading with ${list.length} fake cases where we knew the answer, and ${good === list.length ? "all" : good} came out right.`),
+  $("sanity").append(el("h3", "", `We ran ${list.length} checks where we knew the answer, and ${good === list.length ? "all" : good} came out right.`),
     el("ul", "", ...list.map(g => el("li", "", g.check, el("b", "", g.ok ? "Passed" : "Failed")))));
 }
-const fixHuman = h => h.raters.map(r => `${r.name} graded ${r.n} of these messages without seeing the judge. They agreed on ${pct(r.agreement)}. Cohen's kappa is ${r.kappa == null ? "not defined here" : r.kappa.toFixed(2)}.`).join(" ");
+const fixHuman = h => h.raters.map(r => `${r.name} graded ${r.n} of these messages without seeing the judge. They agreed on ${pct(r.agreement)}. Cohen’s kappa is ${r.kappa == null ? "not defined here" : r.kappa.toFixed(2)}.`).join(" ");
 
 /* Full numbers */
 function cell(d, extra) {
@@ -294,7 +295,7 @@ async function main() {
   }
   all = [...C.chains, ...(C.quiet_chains || [])];
   names = {overall: "All models"}; R.models.forEach(m => names[m.alias] = m.label);
-  const values = {projects: R.settings.scenarios, runs: R.settings.runs, quiet_runs: R.quiet && R.quiet.runs};
+  const values = {projects: R.settings.scenarios, runs: R.settings.runs, quiet_runs: R.quiet && R.quiet.runs, models: tested().length};
   document.querySelectorAll("[data-v]").forEach(n => n.textContent = values[n.dataset.v]);
   showStory(); showFinds(); showTry(); showTrust(); showNumbers();
   openTarget(); addEventListener("hashchange", openTarget);

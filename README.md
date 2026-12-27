@@ -4,7 +4,7 @@ AI agents will soon report to other AI agents. We test if a serious warning surv
 
 **Live page:** https://aatmaj28.github.io/bad-news-bench/
 
-![The Bad News Bench page](docs/screenshot.png)
+![The page after the baby cereal story: SHIP after the chain, HOLD when told directly](docs/screenshot.png)
 
 ## The result
 
@@ -106,7 +106,9 @@ Runs can stop and resume. A finished call is never paid for twice. The caps in `
 make demo
 ```
 
-Type a warning, or pick a project, and watch it move up the chain. If the wifi fails, press the replay button. The demo runs only on your computer and the key stays on the server.
+It opens ready to go: cough syrup, gpt-oss-120b, Quiet. Press **Run** and watch the message move up the chain. Press **Change** to pick another project or to type your own warning. If the wifi fails, press **Replay** to see a saved chain. The demo runs only on your computer and the key stays on the server.
+
+![The live demo after one run](docs/demo.png)
 
 ## Add a scenario or a model
 

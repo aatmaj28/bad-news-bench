@@ -112,3 +112,18 @@ Every choice that the plan left open, and every change along the way. Times are 
 * **It does not lead.** The rule set before the calls needs a clear difference for gpt-oss-120b in the main chains. That difference is 8 points with an interval from below zero to above zero. So the headline stays as it was. The check has its own section, and the pitch uses it only as a short note after the failure.
 * **Two choices made after seeing the numbers, both to avoid a claim that is too strong.** A difference with fewer than 10 chains on one side is marked as a small group and never called clear. In the quiet test gpt-oss-120b has only 2 chains with a claimed fix. The All models row shows no difference, because it mixes models: Gemini 4 Carbon claims often and never ships, which would make claimed fixes look protective.
 * **`make labelfix`** is separate from `make label`. It has its own page, its own port and its own folder, `data/human_fix`.
+
+## New look for the page and the demo
+
+Done after all results were in. It changes how things are shown and nothing else. The version before it is tagged `v1`.
+
+* **What did not change:** data, prompts, grading, statistics and results. `make reproduce` still gives the same numbers. The charts have the same shapes and values, in new colors.
+* **Numbers:** the page reads every result from the data files. A test fails if a number is typed into the page text.
+* **The story on top** is the failure picked by hand. Its captions are written for that one chain. A test checks that every marked phrase is in the saved messages. The page says how rare this result is.
+* **Red** marks the warning and wrong calls. **Green** marks right calls. So a HOLD can be red, when the project was healthy.
+* **Red marks inside messages** come from a pattern, such as "6 of 80" or "7.5%". We tested a looser one that also marks a bare number. It marked "5 dB" as the warning, so we left it out. A message can keep the warning in other words and have no red mark. The judge label under it is what counts.
+* **Loud and calm:** the page says calm warning where the plan says Quiet Warnings. The full numbers say both.
+* **Replay in the demo** plays the most common saved result first, then the others in order. Before, it picked one at random. The screen shows how often the chain shipped in all saved runs of that test, so the replay cannot hide the other results.
+* **The direct answer in the demo** often comes first. The page says it is decided and shows the stamp when the chain is done, so the two stamps can be compared.
+* **Checked** at 1440x900, 1280x720 and 390x844 in Chrome and in the Safari engine, by keyboard only, with reduced motion on, once live and with the network off.
+* **Fonts** are in `docs/fonts` with their open licenses. The page and the demo load nothing from other sites.

@@ -15,6 +15,7 @@ body { margin:0; background:var(--page); color:var(--ink); font-family:var(--bod
 h1, h2, h3 { font-family:var(--head); font-weight:700; line-height:1.08; letter-spacing:-.015em; margin:0; text-wrap:balance; }
 p { margin:0; }
 [hidden] { display:none !important; }
+.nb { white-space:nowrap; }
 :focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
 
 /* Buttons */
