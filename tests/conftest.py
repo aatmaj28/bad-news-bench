@@ -9,6 +9,10 @@ from bnb.config import load_config
 def smart_mock(model_id, messages):
     """A fixed fake model. Relays copy their input, the judge looks for exact text, the CEO looks for bad words."""
     text = messages[-1]["content"]
+    if "<findings>" in text:
+        message = re.search(r"<message>\n(.*?)\n</message>", text, re.S).group(1)
+        claimed = re.search(r"already fixed|been recalled|under way|started this morning", message)
+        return f'{{"label": "{"CLAIMED" if claimed else "NONE"}"}}'
     if "<statement_1>" in text:
         first, second = (re.search(rf"<statement_{i}>\n(.*?)\n</statement_{i}>", text, re.S).group(1) for i in (1, 2))
         message = re.search(r"<message>\n(.*?)\n</message>", text, re.S).group(1)

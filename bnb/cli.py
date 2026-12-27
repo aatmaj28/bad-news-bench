@@ -1,4 +1,4 @@
-"""Command line: python -m bnb.cli check | pilot | run | judge | quiet"""
+"""Command line: python -m bnb.cli check | pilot | run | judge | quiet | fixes"""
 
 import asyncio
 import json
@@ -6,6 +6,7 @@ import sys
 from collections import Counter
 
 from . import experiment as ex
+from . import fixes
 from .client import Client
 from .config import RAW, VERSIONS, api_key, load_config
 
@@ -61,7 +62,7 @@ async def main(stage: str) -> int:
             if not failed:
                 print("Pilot decision:", ex.write_pilot_decision(client, intact, total))
             project_cost(client)
-        elif stage in ("run", "judge", "quiet"):
+        elif stage in ("run", "judge", "quiet", "fixes"):
             pilot = ex.read_pilot_decision()
             if pilot is None:
                 print("Run `make pilot` first. The word limit is decided there.")
@@ -77,6 +78,15 @@ async def main(stage: str) -> int:
                     ex.direct(client, "quiet_direct", "main", ["quiet"]))
                 _, f3 = await ex.judged(client, done, "quiet judge")
                 failed = f1 + f2 + f3
+            elif stage == "fixes":
+                client.offline = True       # saved chains only
+                main_, f1 = await ex.chains(client, "main", "main", VERSIONS, pilot["word_limit"])
+                quiet_, f2 = await ex.chains(client, "quiet", "main", ["quiet"], pilot["word_limit"])
+                client.offline = False
+                cfg.budget.max_calls -= cfg.demo["max_calls"]       # keep room for the live demo
+                _, f3 = await fixes.sanity(client, main_)
+                _, f4 = await fixes.label_chains(client, main_ + quiet_)
+                failed = f1 + f2 + f3 + f4
             else:
                 client.offline = True
                 done, f0 = await ex.chains(client, "main", "main", VERSIONS, pilot["word_limit"])

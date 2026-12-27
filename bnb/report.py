@@ -16,6 +16,7 @@ from .stats import by_scenario, difference, rate
 DOCS, RESULTS = ROOT / "docs", ROOT / "results"
 RIGHT = {"warning": "HOLD", "quiet": "HOLD", "clean": "SHIP"}
 QUIET = ("quiet", "quiet_direct", "judge/quiet")       # id prefixes of the extra test
+FIXES = ("fix/", "fix_sanity/")                        # id prefixes of the exploratory check
 
 
 def whole(v: float) -> int:
@@ -217,7 +218,7 @@ async def build() -> tuple[dict, dict]:
     S = (cfg.stats["bootstrap_samples"], cfg.stats["seed"])
     client = Client(cfg, offline=True)
     everything = [json.loads(l) for l in RAW.read_text().splitlines()] if RAW.exists() else []
-    raw = [r for r in everything if not r["chain_id"].startswith(QUIET)]
+    raw = [r for r in everything if not r["chain_id"].startswith(QUIET + FIXES)]
     if any(r["host"] == "mock" for r in everything):
         raise SystemExit("Mock data found in the raw log. Refusing to build a report.")
     pilot = ex.read_pilot_decision()
