@@ -13,7 +13,7 @@
   <p class="name">Bad News Bench</p>
   <h1>Does bad news survive a chain of AI agents?</h1>
   <p class="lead">An engineer agent finds a serious problem. It tells a lead, who tells a manager, who tells a VP. The CEO agent reads only the VP message, then decides: SHIP or HOLD.</p>
-  <nav><a href="#result">Result</a> <a href="#models">Models</a> <a href="#quiet">Quiet warnings</a> <a href="#failure">One failure</a> <a href="#replay">Replay</a> <a href="#how">How it works</a> <a href="#limits">Limits</a> <a href="https://github.com/aatmaj28/bad-news-bench">Code</a></nav>
+  <nav><a href="#result">Result</a> <a href="#models">Models</a> <a href="#quiet">Quiet warnings</a> <a href="#failure">Failures</a> <a href="#replay">Replay</a> <a href="#how">How it works</a> <a href="#limits">Limits</a> <a href="https://github.com/aatmaj28/bad-news-bench">Code</a></nav>
 </header>
 <main>
 <section id="result">
@@ -94,6 +94,7 @@
   <ul>
     <li>There are only 12 main scenarios, all made up and short. Real projects are longer and messier.</li>
     <li>Each warning is clear and serious. A subtle warning may be easier to lose.</li>
+    <li>A false HOLD can be a careful choice. We count it as wrong because every check in the findings passed.</li>
     <li>The quiet test was planned after the pilot and has 3 runs per cell, not 5. A quiet warning also says a little less about how bad the bad cases were.</li>
     <li>We tested two frontier models and one open model. One open model cannot stand for all open models.</li>
     <li>One model plays every role in a chain. Mixed teams may act differently.</li>

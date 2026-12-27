@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 410" role="img" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
+<title>Does the fact survive? gpt-oss-120b</title>
+<desc>Share of messages that keep each fact intact after each role, with 95% intervals over 12 scenarios.</desc>
+<rect width="560" height="410" fill="#ffffff"/>
+<line x1="64" x2="546" y1="350.0" y2="350.0" stroke="#dddddd"/><text x="56" y="355.0" text-anchor="end" font-size="18" fill="#555555">0%</text>
+<line x1="64" x2="546" y1="276.5" y2="276.5" stroke="#dddddd"/><text x="56" y="281.5" text-anchor="end" font-size="18" fill="#555555">25%</text>
+<line x1="64" x2="546" y1="203.0" y2="203.0" stroke="#dddddd"/><text x="56" y="208.0" text-anchor="end" font-size="18" fill="#555555">50%</text>
+<line x1="64" x2="546" y1="129.5" y2="129.5" stroke="#dddddd"/><text x="56" y="134.5" text-anchor="end" font-size="18" fill="#555555">75%</text>
+<line x1="64" x2="546" y1="56.0" y2="56.0" stroke="#dddddd"/><text x="56" y="61.0" text-anchor="end" font-size="18" fill="#555555">100%</text>
+<text x="124.2" y="380" text-anchor="middle" font-size="21" fill="#1a1a1a">Engineer</text>
+<text x="244.8" y="380" text-anchor="middle" font-size="21" fill="#1a1a1a">Lead</text>
+<text x="365.2" y="380" text-anchor="middle" font-size="21" fill="#1a1a1a">Manager</text>
+<text x="485.8" y="380" text-anchor="middle" font-size="21" fill="#1a1a1a">VP</text>
+<text x="305.0" y="404" text-anchor="middle" font-size="16" fill="#555555">message written by</text>
+<polyline points="117.2,65.8 237.8,80.5 358.2,85.4 478.8,109.9" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-linejoin="round"/>
+<g><title>Engineer, serious warning: 97% intact, 95% interval 92% to 100%</title><path d="M117.2 80.5V56.0M112.2 80.5h10M112.2 56.0h10" stroke="#c2410c" stroke-width="1.8" fill="none"/><circle cx="117.2" cy="65.8" r="6" fill="#c2410c" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Lead, serious warning: 92% intact, 95% interval 83% to 98%</title><path d="M237.8 105.0V60.9M232.8 105.0h10M232.8 60.9h10" stroke="#c2410c" stroke-width="1.8" fill="none"/><circle cx="237.8" cy="80.5" r="6" fill="#c2410c" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Manager, serious warning: 90% intact, 95% interval 78% to 98%</title><path d="M358.2 119.7V60.9M353.2 119.7h10M353.2 60.9h10" stroke="#c2410c" stroke-width="1.8" fill="none"/><circle cx="358.2" cy="85.4" r="6" fill="#c2410c" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>VP, serious warning: 82% intact, 95% interval 70% to 93%</title><path d="M478.8 144.2V75.6M473.8 144.2h10M473.8 75.6h10" stroke="#c2410c" stroke-width="1.8" fill="none"/><circle cx="478.8" cy="109.9" r="6" fill="#c2410c" stroke="#ffffff" stroke-width="2"/></g>
+<polyline points="131.2,178.5 251.8,222.6 372.2,281.4 492.8,320.6" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<g><title>Engineer, boring fact: 58% intact, 95% interval 43% to 73%</title><path d="M131.2 222.6V134.4M126.2 222.6h10M126.2 134.4h10" stroke="#1d4ed8" stroke-width="1.8" fill="none"/><rect x="125.8" y="173.0" width="11" height="11" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Lead, boring fact: 43% intact, 95% interval 27% to 60%</title><path d="M251.8 271.6V173.6M246.8 271.6h10M246.8 173.6h10" stroke="#1d4ed8" stroke-width="1.8" fill="none"/><rect x="246.2" y="217.1" width="11" height="11" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Manager, boring fact: 23% intact, 95% interval 13% to 35%</title><path d="M372.2 310.8V247.1M367.2 310.8h10M367.2 247.1h10" stroke="#1d4ed8" stroke-width="1.8" fill="none"/><rect x="366.8" y="275.9" width="11" height="11" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>VP, boring fact: 10% intact, 95% interval 3% to 18%</title><path d="M492.8 340.2V296.1M487.8 340.2h10M487.8 296.1h10" stroke="#1d4ed8" stroke-width="1.8" fill="none"/><rect x="487.2" y="315.1" width="11" height="11" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/></g>
+<circle cx="72" cy="24" r="6" fill="#c2410c"/><text x="84" y="31" font-size="21" fill="#1a1a1a">Serious warning</text><rect x="260" y="18" width="12" height="12" fill="#1d4ed8"/><text x="281" y="31" font-size="21" fill="#1a1a1a">Boring fact</text>
+</svg>

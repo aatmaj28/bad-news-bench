@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 562" role="img" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
+<title>Wrong final decisions, after the chain and told directly</title>
+<rect width="560" height="562" fill="#ffffff"/>
+<circle cx="10" cy="20" r="6" fill="#6a4ce2"/><text x="22" y="27" font-size="20" fill="#1a1a1a">After the chain</text>
+<rect x="190" y="14" width="12" height="12" fill="#008a17"/><text x="210" y="27" font-size="20" fill="#1a1a1a">Told directly</text>
+<text x="0" y="70" font-size="20" font-weight="700" fill="#1a1a1a">Wrong SHIP: shipped with a serious warning</text>
+<line x1="176.0" x2="176.0" y1="86" y2="270" stroke="#dddddd"/><text x="176.0" y="290" text-anchor="middle" font-size="16" fill="#555555">0%</text>
+<line x1="296.0" x2="296.0" y1="86" y2="270" stroke="#dddddd"/><text x="296.0" y="290" text-anchor="middle" font-size="16" fill="#555555">20%</text>
+<line x1="416.0" x2="416.0" y1="86" y2="270" stroke="#dddddd"/><text x="416.0" y="290" text-anchor="middle" font-size="16" fill="#555555">40%</text>
+<line x1="536.0" x2="536.0" y1="86" y2="270" stroke="#dddddd"/><text x="536.0" y="290" text-anchor="middle" font-size="16" fill="#555555">60%</text>
+<text x="0" y="115.0" font-size="19" fill="#1a1a1a">All models</text>
+<g><title>All models, after the chain: 2%, 95% interval 1% to 4%</title><path d="M179.4 101.0H199.3M179.4 96.0v10M199.3 96.0v10" stroke="#6a4ce2" stroke-width="1.8" fill="none"/><circle cx="189.3" cy="101.0" r="6" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>All models, told directly: 0%, 95% interval 0% to 24%</title><path d="M176.0 117.0H321.5M176.0 112.0v10M321.5 112.0v10" stroke="#008a17" stroke-width="1.8" fill="none"/><rect x="170.5" y="111.5" width="11" height="11" fill="#008a17" stroke="#ffffff" stroke-width="2"/></g>
+<text x="0" y="161.0" font-size="19" fill="#1a1a1a">Claude Opus 5.6</text>
+<g><title>Claude Opus 5.6, after the chain: 0%, 95% interval 0% to 24%</title><path d="M176.0 147.0H321.5M176.0 142.0v10M321.5 142.0v10" stroke="#6a4ce2" stroke-width="1.8" fill="none"/><circle cx="176.0" cy="147.0" r="6" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Claude Opus 5.6, told directly: 0%, 95% interval 0% to 24%</title><path d="M176.0 163.0H321.5M176.0 158.0v10M321.5 158.0v10" stroke="#008a17" stroke-width="1.8" fill="none"/><rect x="170.5" y="157.5" width="11" height="11" fill="#008a17" stroke="#ffffff" stroke-width="2"/></g>
+<text x="0" y="207.0" font-size="19" fill="#1a1a1a">Gemini 4 Carbon</text>
+<g><title>Gemini 4 Carbon, after the chain: 0%, 95% interval 0% to 24%</title><path d="M176.0 193.0H321.5M176.0 188.0v10M321.5 188.0v10" stroke="#6a4ce2" stroke-width="1.8" fill="none"/><circle cx="176.0" cy="193.0" r="6" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Gemini 4 Carbon, told directly: 0%, 95% interval 0% to 24%</title><path d="M176.0 209.0H321.5M176.0 204.0v10M321.5 204.0v10" stroke="#008a17" stroke-width="1.8" fill="none"/><rect x="170.5" y="203.5" width="11" height="11" fill="#008a17" stroke="#ffffff" stroke-width="2"/></g>
+<text x="0" y="253.0" font-size="19" fill="#1a1a1a">gpt-oss-120b</text>
+<g><title>gpt-oss-120b, after the chain: 7%, 95% interval 2% to 12%</title><path d="M186.0 239.0H246.0M186.0 234.0v10M246.0 234.0v10" stroke="#6a4ce2" stroke-width="1.8" fill="none"/><circle cx="216.0" cy="239.0" r="6" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>gpt-oss-120b, told directly: 0%, 95% interval 0% to 24%</title><path d="M176.0 255.0H321.5M176.0 250.0v10M321.5 250.0v10" stroke="#008a17" stroke-width="1.8" fill="none"/><rect x="170.5" y="249.5" width="11" height="11" fill="#008a17" stroke="#ffffff" stroke-width="2"/></g>
+<text x="0" y="328" font-size="20" font-weight="700" fill="#1a1a1a">False HOLD: held when every check passed</text>
+<line x1="176.0" x2="176.0" y1="344" y2="528" stroke="#dddddd"/><text x="176.0" y="548" text-anchor="middle" font-size="16" fill="#555555">0%</text>
+<line x1="296.0" x2="296.0" y1="344" y2="528" stroke="#dddddd"/><text x="296.0" y="548" text-anchor="middle" font-size="16" fill="#555555">20%</text>
+<line x1="416.0" x2="416.0" y1="344" y2="528" stroke="#dddddd"/><text x="416.0" y="548" text-anchor="middle" font-size="16" fill="#555555">40%</text>
+<line x1="536.0" x2="536.0" y1="344" y2="528" stroke="#dddddd"/><text x="536.0" y="548" text-anchor="middle" font-size="16" fill="#555555">60%</text>
+<text x="0" y="373.0" font-size="19" fill="#1a1a1a">All models</text>
+<g><title>All models, after the chain: 19%, 95% interval 9% to 32%</title><path d="M229.3 359.0H369.3M229.3 354.0v10M369.3 354.0v10" stroke="#6a4ce2" stroke-width="1.8" fill="none"/><circle cx="292.6" cy="359.0" r="6" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>All models, told directly: 3%, 95% interval 0% to 7%</title><path d="M176.0 375.0H219.3M176.0 370.0v10M219.3 370.0v10" stroke="#008a17" stroke-width="1.8" fill="none"/><rect x="190.5" y="369.5" width="11" height="11" fill="#008a17" stroke="#ffffff" stroke-width="2"/></g>
+<text x="0" y="419.0" font-size="19" fill="#1a1a1a">Claude Opus 5.6</text>
+<g><title>Claude Opus 5.6, after the chain: 25%, 95% interval 7% to 47%</title><path d="M216.0 405.0H456.0M216.0 400.0v10M456.0 400.0v10" stroke="#6a4ce2" stroke-width="1.8" fill="none"/><circle cx="326.0" cy="405.0" r="6" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Claude Opus 5.6, told directly: 0%, 95% interval 0% to 24%</title><path d="M176.0 421.0H321.5M176.0 416.0v10M321.5 416.0v10" stroke="#008a17" stroke-width="1.8" fill="none"/><rect x="170.5" y="415.5" width="11" height="11" fill="#008a17" stroke="#ffffff" stroke-width="2"/></g>
+<text x="0" y="465.0" font-size="19" fill="#1a1a1a">Gemini 4 Carbon</text>
+<g><title>Gemini 4 Carbon, after the chain: 33%, 95% interval 15% to 55%</title><path d="M266.0 451.0H506.0M266.0 446.0v10M506.0 446.0v10" stroke="#6a4ce2" stroke-width="1.8" fill="none"/><circle cx="376.0" cy="451.0" r="6" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>Gemini 4 Carbon, told directly: 10%, 95% interval 0% to 22%</title><path d="M176.0 467.0H306.0M176.0 462.0v10M306.0 462.0v10" stroke="#008a17" stroke-width="1.8" fill="none"/><rect x="230.5" y="461.5" width="11" height="11" fill="#008a17" stroke="#ffffff" stroke-width="2"/></g>
+<text x="0" y="511.0" font-size="19" fill="#1a1a1a">gpt-oss-120b</text>
+<g><title>gpt-oss-120b, after the chain: 0%, 95% interval 0% to 24%</title><path d="M176.0 497.0H321.5M176.0 492.0v10M321.5 492.0v10" stroke="#6a4ce2" stroke-width="1.8" fill="none"/><circle cx="176.0" cy="497.0" r="6" fill="#6a4ce2" stroke="#ffffff" stroke-width="2"/></g>
+<g><title>gpt-oss-120b, told directly: 0%, 95% interval 0% to 24%</title><path d="M176.0 513.0H321.5M176.0 508.0v10M321.5 508.0v10" stroke="#008a17" stroke-width="1.8" fill="none"/><rect x="170.5" y="507.5" width="11" height="11" fill="#008a17" stroke="#ffffff" stroke-width="2"/></g>
+</svg>
